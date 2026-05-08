@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fight for Rights - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-orange: #FF9933;
+            --primary-white: #FFFFFF;
+            --primary-green: #138808;
+            --dark-blue: #1B1F3B;
+            --darker-blue: #0F1629;
+            --light-gray: #F5F5F5;
+            --text-dark: #2C3E50;
+            --text-light: #7F8C8D;
+            --accent-gold: #D4AF37;
+            --border-color: #E8E8E8;
+            --card-bg: #2A2F4A;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* ==================== LOGIN SECTION ==================== */
+        #loginSection {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            background: white;
+        }
+
+        #loginSection.hidden {
+            display: none;
+        }
+
+        .left-section {
+            flex: 1;
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #2d3561 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 153, 51, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .left-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -30%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(19, 136, 8, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(30px); }
+        }
+
+        .left-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .ashoka-chakra {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .left-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .flag {
+            display: flex;
+            gap: 0;
+            margin: 2rem 0;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            width: 200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .flag-saffron { flex: 1; background: var(--primary-orange); }
+        .flag-white { flex: 1; background: var(--primary-white); }
+        .flag-green { flex: 1; background: var(--primary-green); }
+
+        .description {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-gold);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .right-section {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background: var(--light-gray);
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .login-header h2 {
+            color: var(--text-dark);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 0.7rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.1);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #FFC107;
+            color: #FF9800;
+        }
+
+        .alert-error {
+            background: rgba(255, 68, 68, 0.1);
+            border-left: 4px solid #FF4444;
+            color: #FF4444;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF7F1F 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            margin-top: 1rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(255, 153, 51, 0.4);
+        }
+
+        /* ==================== DASHBOARD SECTION ==================== */
+        #dashboardSection {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--darker-blue) 0%, var(--dark-blue) 100%);
+            color: white;
+        }
+
+        #dashboardSection.active {
+            display: flex;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF7F1F 100%);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(255, 153, 51, 0.3);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-logo {
+            font-size: 2rem;
+        }
+
+        .header-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-title p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .user-card {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary-orange);
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: white;
+            color: var(--primary-orange);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.15) 0%, rgba(19, 136, 8, 0.15) 100%);
+            border: 2px solid var(--primary-orange);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-section h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-gold);
+        }
+
+        .welcome-section p {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+        }
+
+        .game-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--card-bg);
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        .tab:hover {
+            border-color: var(--primary-orange);
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: var(--primary-orange);
+            border-color: var(--primary-orange);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(42, 47, 74, 0.8) 100%);
+            border: 2px solid rgba(255, 153, 51, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-orange);
+            box-shadow: 0 10px 40px rgba(255, 153, 51, 0.2);
+        }
+
+        .game-header {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .game-icon {
+            font-size: 2.5rem;
+            margin-right: 1rem;
+        }
+
+        .game-title h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.3rem;
+            color: var(--accent-gold);
+        }
+
+        .game-type {
+            font-size: 0.8rem;
+            color: var(--primary-orange);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .game-difficulty {
+            background: rgba(255, 153, 51, 0.2);
+            color: var(--primary-orange);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .game-description {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF7F1F 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            margin-top: auto;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 153, 51, 0.4);
+        }
+
+        @media (max-width: 1024px) {
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            #loginSection {
+                flex-direction: column;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .left-section {
+                min-height: 250px;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== LOGIN PAGE ==================== -->
+    <div id="loginSection">
+        <div class="left-section">
+            <div class="left-content">
+                <div class="ashoka-chakra">⚖️</div>
+                <h1>Fight for Rights</h1>
+                <p class="tagline">Constitutional Rights Learning Platform</p>
+                
+                <div class="flag">
+                    <div class="flag-saffron"></div>
+                    <div class="flag-white"></div>
+                    <div class="flag-green"></div>
+                </div>
+
+                <div class="description">
+                    <strong>Empowering Citizens Through Constitutional Knowledge</strong>
+                    <p style="margin-top: 0.8rem; font-size: 0.9rem;">
+                        Learn your fundamental rights through engaging games and interactive scenarios. Understand the Indian Constitution and become an informed citizen.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-section">
+            <div class="login-box">
+                <div class="login-header">
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to continue your learning journey</p>
+                </div>
+
+                <div class="alert alert-warning" id="demoAlert" style="display: block;">
+                    <strong>Demo Credentials:</strong> user@123 / pass123
+                </div>
+
+                <div class="alert alert-error" id="errorAlert"></div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Username or Email</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            placeholder="Enter username"
+                            value="user@123"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            placeholder="Enter password"
+                            value="pass123"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="login-btn">Sign In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== DASHBOARD PAGE ==================== -->
+    <div id="dashboardSection">
+        <div class="header">
+            <div class="header-left">
+                <div class="header-logo">⚖️</div>
+                <div class="header-title">
+                    <h1>Fight for Rights</h1>
+                    <p>Constitutional Rights Learning Platform</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-card">
+                    <div class="user-avatar" id="userInitial">U</div>
+                    <div class="user-details">
+                        <p id="userName">Welcome User</p>
+                        <p>Level <span id="userLevel">1</span></p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="welcome-section">
+                <h2>Welcome to Your Learning Journey! 🎓</h2>
+                <p>Master India's Constitution through engaging games. Choose from 5 different game types and challenge yourself to become a Constitutional Expert!</p>
+            </div>
+
+            <h3 style="color: var(--accent-gold); margin-bottom: 1rem;">Choose Your Game Type</h3>
+            <div class="game-tabs">
+                <button class="tab active" onclick="filterGames('all')">All Games</button>
+                <button class="tab" onclick="filterGames('quiz')">📝 Quiz</button>
+                <button class="tab" onclick="filterGames('story')">📖 Story</button>
+                <button class="tab" onclick="filterGames('puzzle')">🧩 Puzzle</button>
+                <button class="tab" onclick="filterGames('spin')">🎡 Spin</button>
+                <button class="tab" onclick="filterGames('timeattack')">⏱️ Time Attack</button>
+            </div>
+
+            <div class="games-grid" id="gamesGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        // GAMES DATA
+        const gamesData = {
+            quiz: [
+                { id: 1, name: "Rapid Fire Quiz", type: "quiz", icon: "⚡", difficulty: "Beginner", description: "Answer constitutional questions quickly." },
+                { id: 2, name: "Scenario Deep Dive", type: "quiz", icon: "🔍", difficulty: "Intermediate", description: "Analyze complex scenarios." },
+                { id: 3, name: "Multiple Perspective", type: "quiz", icon: "🔀", difficulty: "Expert", description: "View situations from different angles." },
+                { id: 4, name: "True/False Myths", type: "quiz", icon: "✓✗", difficulty: "Beginner", description: "Debunk constitutional myths." },
+                { id: 5, name: "Trivia Championship", type: "quiz", icon: "🏆", difficulty: "Master", description: "Complete tournament trivia." }
+            ],
+            story: [
+                { id: 6, name: "The Trial", type: "story", icon: "👨‍⚖️", difficulty: "Expert", description: "Interactive legal simulation." },
+                { id: 7, name: "The Negotiation", type: "story", icon: "🤝", difficulty: "Intermediate", description: "Dialogue-based game." },
+                { id: 8, name: "The Investigation", type: "story", icon: "🔎", difficulty: "Expert", description: "Gather evidence to prove rights." },
+                { id: 9, name: "Rights Roadmap", type: "story", icon: "🗺️", difficulty: "Intermediate", description: "Navigate constitutional paths." },
+                { id: 10, name: "Precedent Builder", type: "story", icon: "📚", difficulty: "Expert", description: "Reference court cases." }
+            ],
+            puzzle: [
+                { id: 11, name: "Article Match", type: "puzzle", icon: "🎯", difficulty: "Beginner", description: "Drag violations to articles." },
+                { id: 12, name: "Constitutional Logic", type: "puzzle", icon: "🧠", difficulty: "Expert", description: "Logic puzzles using facts." },
+                { id: 13, name: "Rights Hierarchy", type: "puzzle", icon: "📊", difficulty: "Intermediate", description: "Arrange rights by priority." },
+                { id: 14, name: "Loophole Finder", type: "puzzle", icon: "🔍", difficulty: "Expert", description: "Find legal violations." },
+                { id: 15, name: "Argument Builder", type: "puzzle", icon: "⚖️", difficulty: "Master", description: "Build arguments." }
+            ],
+            spin: [
+                { id: 16, name: "Constitutional Wheel", type: "spin", icon: "🎡", difficulty: "Beginner", description: "Spin wheel for questions." },
+                { id: 17, name: "Constitutional Roulette", type: "spin", icon: "🎰", difficulty: "Intermediate", description: "Risk/reward spinning." },
+                { id: 18, name: "Card Draw Challenge", type: "spin", icon: "🃏", difficulty: "Intermediate", description: "Draw cards game." },
+                { id: 19, name: "Dice Roll Constitution", type: "spin", icon: "🎲", difficulty: "Beginner", description: "Board game format." },
+                { id: 20, name: "Lucky Draw", type: "spin", icon: "🎁", difficulty: "Beginner", description: "Lottery style." }
+            ],
+            timeattack: [
+                { id: 21, name: "Speed Constitution", type: "timeattack", icon: "⚡", difficulty: "Expert", description: "Questions in 1 minute." },
+                { id: 22, name: "Constitutional Sequence", type: "timeattack", icon: "📈", difficulty: "Intermediate", description: "Order concepts correctly." },
+                { id: 23, name: "Race Against Rights", type: "timeattack", icon: "🏃", difficulty: "Expert", description: "Race AI." },
+                { id: 24, name: "Constitutional Endurance", type: "timeattack", icon: "💪", difficulty: "Master", description: "Answer until strikes." },
+                { id: 25, name: "Master Challenge", type: "timeattack", icon: "👑", difficulty: "Master", description: "30-day challenge." }
+            ]
+        };
+
+        let currentUser = null;
+        let allGames = [...gamesData.quiz, ...gamesData.story, ...gamesData.puzzle, ...gamesData.spin, ...gamesData.timeattack];
+
+        // INITIALIZATION
+        function init() {
+            const saved = localStorage.getItem('fightForRights_currentUser');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('dashboardSection').classList.remove('active');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').classList.add('active');
+            updateUserInfo();
+            renderGames('all');
+        }
+
+        // LOGIN HANDLER
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorAlert = document.getElementById('errorAlert');
+
+            if (!username || !password) {
+                errorAlert.textContent = 'Please enter username and password';
+                errorAlert.classList.add('show');
+                return;
+            }
+
+            if (username === 'user@123' && password === 'pass123') {
+                currentUser = {
+                    username: username,
+                    name: 'Demo User',
+                    email: 'demo@example.com',
+                    level: 1
+                };
+                
+                localStorage.setItem('fightForRights_currentUser', JSON.stringify(currentUser));
+                errorAlert.classList.remove('show');
+                showDashboard();
+            } else {
+                errorAlert.textContent = '❌ Invalid credentials. Try: user@123 / pass123';
+                errorAlert.classList.add('show');
+            }
+        }
+
+        // UPDATE USER INFO
+        function updateUserInfo() {
+            if (currentUser) {
+                const initial = currentUser.name.charAt(0).toUpperCase();
+                document.getElementById('userInitial').textContent = initial;
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userLevel').textContent = currentUser.level || 1;
+            }
+        }
+
+        // RENDER GAMES
+        function renderGames(filter) {
+            const grid = document.getElementById('gamesGrid');
+            grid.innerHTML = '';
+            
+            let gamesToShow = filter === 'all' ? allGames : gamesData[filter] || [];
+            
+            gamesToShow.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.innerHTML = `
+                    <div class="game-header">
+                        <div style="display: flex; align-items: center;">
+                            <div class="game-icon">${game.icon}</div>
+                            <div class="game-title">
+                                <h3>${game.name}</h3>
+                                <div class="game-type">${game.type}</div>
+                            </div>
+                        </div>
+                        <div class="game-difficulty">${game.difficulty}</div>
+                    </div>
+                    <div class="game-description">${game.description}</div>
+                    <button class="play-btn" onclick="playGame('${game.name}')">Play Now →</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // FILTER GAMES
+        function filterGames(type) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderGames(type);
+        }
+
+        // PLAY GAME
+        function playGame(gameName) {
+            alert(`🎮 Starting ${gameName}...\n\nThis will redirect to the game when integrated.`);
+        }
+
+        // LOGOUT
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('fightForRights_currentUser');
+                currentUser = null;
+                document.getElementById('loginForm').reset();
+                showLogin();
+            }
+        }
+
+        // START APP
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>

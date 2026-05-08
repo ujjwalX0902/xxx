@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Rapid Fire Quiz – Fight for Rights</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --orange:#FF9933;--orange2:#FF7F1F;--green:#138808;--gold:#D4AF37;
+  --navy:#0F1629;--dark:#1B1F3B;--card:#2A2F4A;--card2:#232844;
+  --red:#e53e3e;--blue:#3182ce;--purple:#805AD5;
+  --text:#e2e8f0;--muted:#718096;
+}
+html,body{height:100%;background:var(--navy);color:var(--text);font-family:'Poppins',sans-serif;overflow-x:hidden;}
+
+/* ── SCREEN MANAGER ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ══════════════════════════════════
+   LEVEL SELECT SCREEN
+══════════════════════════════════ */
+#levelScreen{background:linear-gradient(135deg,var(--navy) 0%,#1a1040 100%);padding:2rem;}
+.ls-header{text-align:center;padding:2rem 0 1.5rem;}
+.ls-header .back-btn{position:absolute;left:2rem;top:2rem;background:rgba(255,153,51,.15);border:1px solid var(--orange);color:var(--orange);padding:.5rem 1.2rem;border-radius:8px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:all .3s;}
+.ls-header .back-btn:hover{background:var(--orange);color:#fff;}
+.ls-header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);color:var(--gold);text-shadow:0 0 30px rgba(212,175,55,.4);}
+.ls-header p{color:var(--muted);margin-top:.5rem;font-size:.95rem;}
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;max-width:1000px;margin:0 auto 2rem;}
+.level-btn{background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);border:2px solid rgba(255,153,51,.2);border-radius:12px;padding:1.2rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;text-align:center;}
+.level-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,153,51,.1),transparent);opacity:0;transition:.3s;}
+.level-btn:hover::before{opacity:1;}
+.level-btn:hover{border-color:var(--orange);transform:translateY(-4px);box-shadow:0 8px 24px rgba(255,153,51,.25);}
+.level-btn.locked{opacity:.4;cursor:not-allowed;filter:grayscale(.8);}
+.level-btn.completed{border-color:var(--green);}
+.level-btn.completed::after{content:'✓';position:absolute;top:.5rem;right:.7rem;color:var(--green);font-weight:700;}
+.lbtn-num{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--orange);}
+.lbtn-name{font-size:.75rem;color:var(--muted);margin-top:.2rem;line-height:1.3;}
+.lbtn-diff{display:inline-block;margin-top:.6rem;padding:.2rem .7rem;border-radius:20px;font-size:.65rem;font-weight:700;text-transform:uppercase;}
+.diff-easy{background:rgba(19,136,8,.2);color:#68d391;border:1px solid #68d391;}
+.diff-medium{background:rgba(255,153,51,.2);color:var(--orange);border:1px solid var(--orange);}
+.diff-hard{background:rgba(229,62,62,.2);color:#fc8181;border:1px solid #fc8181;}
+.diff-expert{background:rgba(128,90,213,.2);color:#d6bcfa;border:1px solid #d6bcfa;}
+
+/* ══════════════════════════════════
+   GAME SCREEN
+══════════════════════════════════ */
+#gameScreen{background:linear-gradient(135deg,var(--navy) 0%,#1a1040 100%);}
+
+/* TOP HUD */
+.hud{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:rgba(0,0,0,.4);border-bottom:1px solid rgba(255,153,51,.2);position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);}
+.hud-left{display:flex;align-items:center;gap:1rem;}
+.hud-back{background:rgba(255,153,51,.15);border:1px solid var(--orange);color:var(--orange);padding:.4rem .9rem;border-radius:6px;cursor:pointer;font-family:'Poppins',sans-serif;font-size:.85rem;font-weight:600;transition:all .3s;}
+.hud-back:hover{background:var(--orange);color:#fff;}
+.level-badge{background:linear-gradient(135deg,var(--orange),var(--orange2));padding:.4rem 1rem;border-radius:20px;font-weight:700;font-size:.85rem;}
+.hud-center{text-align:center;}
+.q-counter{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--muted);}
+.q-progress{display:flex;gap:4px;margin-top:.3rem;}
+.q-dot{width:20px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);transition:.3s;}
+.q-dot.done{background:var(--green);}
+.q-dot.wrong{background:var(--red);}
+.q-dot.current{background:var(--orange);}
+.hud-right{display:flex;align-items:center;gap:1rem;}
+.score-display{text-align:right;}
+.score-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;}
+.score-val{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--gold);}
+.streak-badge{background:rgba(255,153,51,.15);border:1px solid var(--orange);padding:.3rem .8rem;border-radius:20px;font-size:.8rem;color:var(--orange);font-weight:700;}
+
+/* GAME BODY */
+.game-body{flex:1;display:grid;grid-template-columns:1fr 340px;gap:0;max-width:1200px;width:100%;margin:0 auto;padding:1.5rem;gap:1.5rem;}
+
+/* QUESTION PANEL */
+.q-panel{display:flex;flex-direction:column;gap:1.2rem;}
+.q-image-container{border-radius:16px;overflow:hidden;position:relative;height:240px;background:var(--card);}
+.q-image{width:100%;height:100%;object-fit:cover;transition:opacity .5s;}
+.q-image-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,22,41,.9) 0%,transparent 50%);}
+.q-category{position:absolute;top:1rem;left:1rem;background:rgba(0,0,0,.7);border:1px solid var(--orange);padding:.3rem .9rem;border-radius:20px;font-size:.72rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;backdrop-filter:blur(4px);}
+
+/* TIMER RING */
+.timer-wrap{position:absolute;top:1rem;right:1rem;}
+.timer-ring{width:60px;height:60px;}
+.timer-ring circle{fill:none;stroke-width:5;stroke-linecap:round;transform-origin:center;transform:rotate(-90deg);}
+.timer-ring .bg{stroke:rgba(255,255,255,.15);}
+.timer-ring .prog{stroke:var(--orange);transition:stroke-dashoffset .9s linear,stroke .3s;}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;color:#fff;}
+
+.q-text-box{background:var(--card);border:1px solid rgba(255,153,51,.2);border-radius:16px;padding:1.5rem;}
+.q-number-tag{font-size:.75rem;color:var(--orange);font-weight:700;text-transform:uppercase;margin-bottom:.5rem;}
+.q-text{font-size:1.05rem;font-weight:600;line-height:1.6;color:var(--text);}
+
+/* ANSWERS */
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+.ans-btn{background:var(--card);border:2px solid rgba(255,153,51,.15);border-radius:12px;padding:1rem 1.2rem;cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:.8rem;text-align:left;font-family:'Poppins',sans-serif;font-size:.9rem;color:var(--text);font-weight:500;position:relative;overflow:hidden;}
+.ans-btn::before{content:'';position:absolute;inset:0;opacity:0;transition:.3s;}
+.ans-btn:hover:not(:disabled){border-color:var(--orange);background:rgba(255,153,51,.1);transform:translateY(-2px);}
+.ans-btn:disabled{cursor:not-allowed;}
+.ans-label{width:28px;height:28px;border-radius:50%;background:rgba(255,153,51,.2);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--orange);flex-shrink:0;transition:.3s;}
+.ans-text{flex:1;line-height:1.4;}
+.ans-btn.correct{border-color:#68d391;background:rgba(104,211,145,.12);}
+.ans-btn.correct .ans-label{background:#68d391;color:#1a2e1a;}
+.ans-btn.wrong{border-color:#fc8181;background:rgba(252,129,129,.12);}
+.ans-btn.wrong .ans-label{background:#fc8181;color:#2d1a1a;}
+.ans-btn.reveal-correct{border-color:#68d391;background:rgba(104,211,145,.08);}
+.ans-btn.reveal-correct .ans-label{background:#68d391;color:#1a2e1a;}
+
+/* SIDEBAR */
+.sidebar-panel{display:flex;flex-direction:column;gap:1.2rem;}
+
+/* ADVOCATE UNCLE */
+.uncle-card{background:var(--card);border:2px solid rgba(255,153,51,.2);border-radius:16px;padding:1.2rem;position:relative;overflow:hidden;}
+.uncle-card::before{content:'';position:absolute;top:-40%;right:-40%;width:180px;height:180px;background:radial-gradient(circle,rgba(255,153,51,.08) 0%,transparent 70%);border-radius:50%;}
+.uncle-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;}
+.uncle-avatar{font-size:2.2rem;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.uncle-name{font-size:.8rem;font-weight:700;color:var(--gold);}
+.uncle-title{font-size:.7rem;color:var(--muted);}
+.uncle-bubble{background:rgba(0,0,0,.3);border-radius:10px;padding:.8rem;font-size:.82rem;line-height:1.6;color:rgba(255,255,255,.88);border-left:3px solid var(--orange);min-height:80px;transition:all .4s;}
+.uncle-bubble.error-mode{border-left-color:var(--red);}
+.uncle-bubble.success-mode{border-left-color:var(--green);}
+
+/* LEVEL INFO */
+.level-info-card{background:var(--card);border:2px solid rgba(255,153,51,.15);border-radius:16px;padding:1.2rem;}
+.li-title{font-size:.8rem;color:var(--gold);font-weight:700;margin-bottom:.8rem;text-transform:uppercase;}
+.li-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.82rem;}
+.li-row:last-child{border:none;}
+.li-label{color:var(--muted);}
+.li-val{font-weight:700;color:var(--orange);}
+
+/* POWERUPS */
+.powerup-card{background:var(--card);border:2px solid rgba(255,153,51,.15);border-radius:16px;padding:1rem;}
+.pu-title{font-size:.8rem;color:var(--gold);font-weight:700;margin-bottom:.8rem;text-transform:uppercase;}
+.pu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;}
+.pu-btn{background:rgba(0,0,0,.3);border:1px solid rgba(255,153,51,.2);border-radius:10px;padding:.7rem .4rem;cursor:pointer;text-align:center;transition:all .3s;font-family:'Poppins',sans-serif;}
+.pu-btn:hover:not(:disabled){border-color:var(--orange);background:rgba(255,153,51,.1);}
+.pu-btn:disabled{opacity:.35;cursor:not-allowed;}
+.pu-icon{font-size:1.3rem;display:block;margin-bottom:.2rem;}
+.pu-name{font-size:.6rem;color:var(--muted);}
+.pu-count{font-size:.65rem;color:var(--orange);font-weight:700;}
+
+/* ══════════════════════════════════
+   RESULT SCREEN
+══════════════════════════════════ */
+#resultScreen{background:linear-gradient(135deg,var(--navy) 0%,#1a1040 100%);align-items:center;justify-content:center;padding:2rem;}
+.result-card{background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);border:2px solid rgba(255,153,51,.3);border-radius:24px;padding:2.5rem;max-width:600px;width:100%;text-align:center;position:relative;overflow:hidden;}
+.result-card::before{content:'';position:absolute;top:-50%;right:-50%;width:400px;height:400px;background:radial-gradient(circle,rgba(255,153,51,.08) 0%,transparent 70%);border-radius:50%;}
+.result-emoji{font-size:4rem;margin-bottom:1rem;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes popIn{0%{transform:scale(0) rotate(-20deg);}100%{transform:scale(1) rotate(0)}}
+.result-title{font-family:'Playfair Display',serif;font-size:2.2rem;color:var(--gold);margin-bottom:.5rem;}
+.result-subtitle{color:var(--muted);font-size:.95rem;margin-bottom:2rem;}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;}
+.rs-box{background:rgba(0,0,0,.3);border-radius:12px;padding:1rem;border:1px solid rgba(255,153,51,.15);}
+.rs-val{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--gold);}
+.rs-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;margin-top:.3rem;}
+.result-review{text-align:left;margin-bottom:2rem;max-height:300px;overflow-y:auto;}
+.rr-title{font-size:.85rem;font-weight:700;color:var(--gold);margin-bottom:.8rem;text-transform:uppercase;}
+.rr-item{display:flex;align-items:flex-start;gap:.7rem;padding:.6rem;border-radius:8px;margin-bottom:.5rem;font-size:.82rem;}
+.rr-item.correct{background:rgba(104,211,145,.08);border-left:3px solid #68d391;}
+.rr-item.wrong{background:rgba(252,129,129,.08);border-left:3px solid #fc8181;}
+.rr-icon{flex-shrink:0;font-size:1rem;}
+.rr-q{font-weight:600;color:var(--text);}
+.rr-a{color:var(--muted);font-size:.78rem;margin-top:.2rem;}
+.result-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border:none;padding:.9rem 2rem;border-radius:10px;font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,153,51,.4);}
+.btn-secondary{background:transparent;color:var(--orange);border:2px solid var(--orange);padding:.9rem 2rem;border-radius:10px;font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.btn-secondary:hover{background:rgba(255,153,51,.1);}
+.xp-gained{display:inline-block;background:rgba(212,175,55,.15);border:1px solid var(--gold);color:var(--gold);padding:.4rem 1.2rem;border-radius:20px;font-size:.85rem;font-weight:700;margin-bottom:1.5rem;}
+
+/* FEEDBACK FLASH */
+.feedback-flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:200;font-size:3rem;font-weight:900;pointer-events:none;transition:all .15s;text-shadow:0 4px 20px rgba(0,0,0,.5);}
+.feedback-flash.show{transform:translate(-50%,-50%) scale(1);}
+.feedback-flash.hide{transform:translate(-50%,-50%) scale(2);opacity:0;}
+
+/* CONFETTI */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:confettiFall 2.5s forwards;}
+@keyframes confettiFall{0%{transform:translateY(-100px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .game-body{grid-template-columns:1fr;padding:1rem;}
+  .sidebar-panel{order:-1;}
+  .answers-grid{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .hud{flex-wrap:wrap;gap:.5rem;}
+  .q-progress{display:none;}
+}
+
+/* ANIMATIONS */
+@keyframes slideInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.slide-in{animation:slideInUp .4s ease forwards;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+.shake{animation:shake .4s ease;}
+@keyframes pulse-border{0%,100%{border-color:rgba(255,153,51,.2);}50%{border-color:rgba(255,153,51,.8);}}
+.pulse-border{animation:pulse-border 1s infinite;}
+
+/* INTRO OVERLAY */
+.intro-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.intro-card{background:linear-gradient(135deg,var(--card),var(--card2));border:2px solid var(--orange);border-radius:20px;padding:2.5rem;max-width:460px;width:90%;text-align:center;}
+.intro-icon{font-size:3rem;margin-bottom:1rem;}
+.intro-title{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--gold);margin-bottom:.5rem;}
+.intro-desc{color:rgba(255,255,255,.8);font-size:.9rem;line-height:1.7;margin-bottom:1.5rem;}
+.intro-rules{background:rgba(0,0,0,.3);border-radius:12px;padding:1rem;margin-bottom:1.5rem;text-align:left;}
+.intro-rule{display:flex;align-items:center;gap:.7rem;padding:.4rem 0;font-size:.85rem;color:rgba(255,255,255,.8);}
+.intro-rule .ri{font-size:1.1rem;}
+.start-game-btn{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border:none;padding:1rem 2.5rem;border-radius:12px;font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .3s;width:100%;}
+.start-game-btn:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,153,51,.5);}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LEVEL SELECT SCREEN ═══════════ -->
+<div id="levelScreen" class="screen active">
+  <div class="ls-header" style="position:relative;">
+    <button class="back-btn" onclick="goToDashboard()">← Dashboard</button>
+    <div style="font-size:2.5rem;margin-bottom:.5rem;">⚡</div>
+    <h1>Rapid Fire Quiz</h1>
+    <p>20 Levels of Constitutional Mastery — How far can you go?</p>
+  </div>
+  <div class="levels-grid" id="levelsGrid"></div>
+</div>
+
+<!-- ═══════════ GAME SCREEN ═══════════ -->
+<div id="gameScreen" class="screen">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-left">
+      <button class="hud-back" onclick="exitToLevels()">⬅ Levels</button>
+      <div class="level-badge">⚡ Level <span id="hudLevel">1</span></div>
+    </div>
+    <div class="hud-center">
+      <div class="q-counter">Question <span id="qNum">1</span> of <span id="qTotal">10</span></div>
+      <div class="q-progress" id="qProgress"></div>
+    </div>
+    <div class="hud-right">
+      <div class="streak-badge">🔥 <span id="streakCount">0</span></div>
+      <div class="score-display">
+        <div class="score-label">Score</div>
+        <div class="score-val" id="scoreDisplay">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="game-body">
+    <!-- LEFT: Question -->
+    <div class="q-panel">
+      <div class="q-image-container">
+        <img id="qImage" class="q-image" src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" alt="Question visual">
+        <div class="q-image-overlay"></div>
+        <div class="q-category" id="qCategory">Constitutional Law</div>
+        <div class="timer-wrap">
+          <svg class="timer-ring" viewBox="0 0 60 60">
+            <circle class="bg" cx="30" cy="30" r="25"/>
+            <circle class="prog" id="timerCircle" cx="30" cy="30" r="25"/>
+          </svg>
+          <div class="timer-num" id="timerNum">15</div>
+        </div>
+      </div>
+
+      <div class="q-text-box slide-in">
+        <div class="q-number-tag">Question <span id="qNumText">1</span></div>
+        <div class="q-text" id="qText">Loading question...</div>
+      </div>
+
+      <div class="answers-grid" id="answersGrid"></div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="sidebar-panel">
+      <!-- Advocate Uncle -->
+      <div class="uncle-card">
+        <div class="uncle-header">
+          <div class="uncle-avatar">👨‍⚖️</div>
+          <div>
+            <div class="uncle-name">Advocate Uncle</div>
+            <div class="uncle-title">Constitutional Expert</div>
+          </div>
+        </div>
+        <div class="uncle-bubble" id="uncleBubble">
+          Namaste! Read each question carefully. The Constitution hides its secrets in small details. Think before you tap! ⚖️
+        </div>
+      </div>
+
+      <!-- Level Info -->
+      <div class="level-info-card">
+        <div class="li-title">📊 Level Stats</div>
+        <div class="li-row"><span class="li-label">Level</span><span class="li-val" id="liLevel">1</span></div>
+        <div class="li-row"><span class="li-label">Difficulty</span><span class="li-val" id="liDiff">Beginner</span></div>
+        <div class="li-row"><span class="li-label">Time/Question</span><span class="li-val" id="liTime">20s</span></div>
+        <div class="li-row"><span class="li-label">Points/Correct</span><span class="li-val" id="liPts">+100</span></div>
+        <div class="li-row"><span class="li-label">Topic</span><span class="li-val" id="liTopic">Preamble</span></div>
+      </div>
+
+      <!-- Powerups -->
+      <div class="powerup-card">
+        <div class="pu-title">🎮 Power-Ups</div>
+        <div class="pu-grid">
+          <button class="pu-btn" id="pu50" onclick="usePowerup('50-50')">
+            <span class="pu-icon">✂️</span>
+            <div class="pu-name">50:50</div>
+            <div class="pu-count" id="pu50c">×2</div>
+          </button>
+          <button class="pu-btn" id="puTime" onclick="usePowerup('time')">
+            <span class="pu-icon">⏰</span>
+            <div class="pu-name">+10 sec</div>
+            <div class="pu-count" id="puTimec">×2</div>
+          </button>
+          <button class="pu-btn" id="puHint" onclick="usePowerup('hint')">
+            <span class="pu-icon">💡</span>
+            <div class="pu-name">Hint</div>
+            <div class="pu-count" id="puHintc">×3</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESULT SCREEN ═══════════ -->
+<div id="resultScreen" class="screen">
+  <div class="result-card" id="resultCard"></div>
+</div>
+
+<!-- FEEDBACK FLASH -->
+<div class="feedback-flash" id="feedbackFlash">✓</div>
+
+<!-- INTRO OVERLAY (hidden by default) -->
+<div class="intro-overlay" id="introOverlay" style="display:none;">
+  <div class="intro-card">
+    <div class="intro-icon">⚡</div>
+    <div class="intro-title" id="introTitle">Level 1</div>
+    <div class="intro-desc" id="introDesc">Preamble & Basics</div>
+    <div class="intro-rules">
+      <div class="intro-rule"><span class="ri">⏱️</span> Each question has a timer — answer fast for bonus points!</div>
+      <div class="intro-rule"><span class="ri">🎯</span> Pick the correct answer from 4 options</div>
+      <div class="intro-rule"><span class="ri">👨‍⚖️</span> Advocate Uncle explains wrong answers</div>
+      <div class="intro-rule"><span class="ri">🔥</span> Build streaks for score multipliers</div>
+      <div class="intro-rule"><span class="ri">🎮</span> Use power-ups wisely!</div>
+    </div>
+    <button class="start-game-btn" onclick="startGamePlay()">Start Level ⚡</button>
+  </div>
+</div>
+
+<script>
+// QUESTIONS DATABASE — 20 Levels, 10 questions each
+const LEVELS = [
+  { id:1, name:"Preamble & Basics", diff:"Beginner", time:20, pts:100, topic:"Preamble", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:2, name:"Fundamental Rights I", diff:"Beginner", time:18, pts:120, topic:"Part III", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:3, name:"Fundamental Rights II", diff:"Beginner", time:18, pts:130, topic:"Articles 12-35", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:4, name:"Directive Principles", diff:"Medium", time:16, pts:150, topic:"Part IV", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:5, name:"Fundamental Duties", diff:"Medium", time:16, pts:160, topic:"Article 51A", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:6, name:"Parliament & Legislature", diff:"Medium", time:15, pts:180, topic:"Part V", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:7, name:"Executive Powers", diff:"Medium", time:15, pts:190, topic:"President & PM", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:8, name:"Judiciary", diff:"Hard", time:14, pts:210, topic:"Supreme Court", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:9, name:"Federal Structure", diff:"Hard", time:13, pts:230, topic:"Centre-State", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:10, name:"Schedules & Lists", diff:"Hard", time:13, pts:250, topic:"7th Schedule", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:11, name:"Constitutional Amendments", diff:"Hard", time:12, pts:270, topic:"Article 368", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:12, name:"Emergency Provisions", diff:"Hard", time:12, pts:290, topic:"Part XVIII", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:13, name:"Rights to Freedom", diff:"Expert", time:11, pts:310, topic:"Article 19-22", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:14, name:"Minorities & Reservation", diff:"Expert", time:11, pts:330, topic:"Articles 29-31", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:15, name:"Constitutional Bodies", diff:"Expert", time:10, pts:360, topic:"UPSC, CAG, EC", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:16, name:"High Courts & Tribunals", diff:"Expert", time:10, pts:380, topic:"Part VI", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:17, name:"Landmark Judgments", diff:"Expert", time:10, pts:400, topic:"Case Laws", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:18, name:"Citizenship & Suffrage", diff:"Expert", time:10, pts:420, topic:"Part II", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:19, name:"Special Provisions", diff:"Expert", time:9, pts:450, topic:"J&K, NE States", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" },
+  { id:20, name:"Master: Full Constitution", diff:"Master", time:8, pts:500, topic:"All Topics", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=800&q=80" }
+];
+
+// QUESTIONS DATABASE (compact version with 10 questions per level)
+const QUESTIONS = {
+  1: [
+    { q:"What is the opening word of the Preamble to the Indian Constitution?", opts:["We the Citizens","We the People","We the Nation","We the Indians"], ans:1, cat:"Preamble", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Preamble begins with 'WE, THE PEOPLE OF INDIA' — declaring that sovereignty comes from the people, not any king or foreign power. This is the very soul of democracy, beta ji!" },
+    { q:"When was the Indian Constitution adopted?", opts:["15 August 1947","26 January 1950","26 November 1949","1 January 1950"], ans:2, cat:"History", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Constitution was adopted on 26 November 1949 (Constitution Day). It came into force on 26 January 1950, which we celebrate as Republic Day! Very important distinction!" },
+    { q:"Which word was added to the Preamble by the 42nd Amendment?", opts:["Democratic","Republic","Socialist","Secular"], ans:2, cat:"Amendments", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"'SOCIALIST' and 'SECULAR' were both added by the 42nd Amendment in 1976 during Emergency. But the question asks about which concept — both are correct, but Secular is often asked. Remember, the original had neither!" },
+    { q:"What does 'Sovereign' mean in the Preamble?", opts:["India is under UN control","India is internally and externally free","India follows British laws","India is a monarchy"], ans:1, cat:"Preamble", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Sovereign means India is completely independent! No external power can dictate to us. Internally, the government derives power from the people. We bow to NO foreign nation! Jai Hind!" },
+    { q:"How many articles did the original Constitution have?", opts:["395","444","448","500"], ans:0, cat:"Structure", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The original Constitution had 395 Articles, 8 Schedules, and 22 Parts. Today we have 470 articles and 12 schedules due to amendments. The Constitution is a living document, beta!" },
+    { q:"Who is called the 'Father of the Indian Constitution'?", opts:["Jawaharlal Nehru","Mahatma Gandhi","B.R. Ambedkar","Sardar Patel"], ans:2, cat:"History", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Dr. B.R. Ambedkar was the Chairman of the Drafting Committee. He is rightly called the Father of the Constitution. His genius gave us the framework for justice and equality!" },
+    { q:"What type of government does India have as per the Preamble?", opts:["Parliamentary","Presidential","Military","Federal only"], ans:0, cat:"Preamble", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"India follows a Parliamentary form of government where the executive is responsible to the legislature. We have a President but the real power lies with the Cabinet headed by the Prime Minister!" },
+    { q:"What is the total number of Schedules in the current Constitution?", opts:["8","10","12","14"], ans:2, cat:"Structure", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"There are currently 12 Schedules. Originally there were 8. The 9th, 10th, 11th, and 12th were added through amendments. Schedules contain lists, oaths, and administrative details!" },
+    { q:"The Preamble declares India as a 'Democratic Republic'. What does Republic mean?", opts:["King rules the country","Elected head of state","Military governs","Parliament is supreme"], ans:1, cat:"Preamble", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Republic means the head of state is elected, not inherited! Our President is elected, unlike a monarchy where the King's child automatically becomes king. The power of the people!" },
+    { q:"How long did it take to draft the Indian Constitution?", opts:["1 year","2 years 11 months 18 days","5 years","6 months"], ans:1, cat:"History", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Constituent Assembly took 2 years, 11 months, and 18 days to draft the Constitution. It held 11 sessions across 166 days. A mammoth effort of dedicated patriots!" }
+  ],
+  2: [
+    { q:"Under which article is the Right to Equality guaranteed?", opts:["Article 12","Article 14","Article 19","Article 21"], ans:1, cat:"Fundamental Rights", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 14 guarantees equality before law and equal protection of laws. Remember: 14 = Equality! The state cannot discriminate arbitrarily. Justice is truly blind!" },
+    { q:"Article 15 prohibits discrimination on which grounds?", opts:["Religion only","Caste and religion only","Religion, race, caste, sex, place of birth","Age and economic status"], ans:2, cat:"Right to Equality", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 15 prohibits discrimination on grounds of religion, race, caste, sex, OR place of birth. But Article 15(3) allows special provisions for women and children! Equality with sensitivity!" },
+    { q:"Which Article abolishes untouchability?", opts:["Article 14","Article 15","Article 17","Article 18"], ans:2, cat:"Right to Equality", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 17 ABOLISHES untouchability and makes its practice a punishable offence. This was Dr. Ambedkar's personal victory — he himself faced untouchability. A revolutionary provision!" },
+    { q:"The Right to Freedom of Speech is guaranteed under which Article?", opts:["Article 19(1)(a)","Article 21","Article 25","Article 32"], ans:0, cat:"Right to Freedom", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 19(1)(a) gives freedom of speech and expression. But Article 19(2) allows 'reasonable restrictions' in the interest of sovereignty, security, public order, decency or morality. Freedom has responsibilities!" },
+    { q:"Which Article protects the Right to Life and Personal Liberty?", opts:["Article 19","Article 20","Article 21","Article 22"], ans:2, cat:"Right to Life", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 21 is the most powerful article! 'No person shall be deprived of his life or personal liberty except according to procedure established by law.' The Supreme Court has expanded it to cover education, health, livelihood, and dignity!" },
+    { q:"Protection against double jeopardy is under which Article?", opts:["Article 20(1)","Article 20(2)","Article 20(3)","Article 21"], ans:1, cat:"Right to Freedom", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 20(2) says no person shall be prosecuted and punished for the same offence MORE than once. This is double jeopardy protection. You cannot be tried twice for the same crime!" },
+    { q:"Right against Exploitation is covered under which Articles?", opts:["Art. 14-18","Art. 19-22","Art. 23-24","Art. 25-28"], ans:2, cat:"Right Against Exploitation", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Articles 23 and 24 deal with the Right against Exploitation. Article 23 prohibits traffic in human beings and forced labour. Article 24 prohibits employment of children below 14 in hazardous work!" },
+    { q:"Which Article guarantees freedom of religion?", opts:["Article 24","Article 25","Article 29","Article 32"], ans:1, cat:"Right to Religion", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 25 gives the right to freely profess, practise, and propagate religion. India is secular — the state has no religion, but every citizen can follow their own faith!" },
+    { q:"The Right to Constitutional Remedies is called 'Heart and Soul' of the Constitution by whom?", opts:["Jawaharlal Nehru","Dr. Rajendra Prasad","B.R. Ambedkar","Sardar Patel"], ans:2, cat:"Right to Remedies", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Dr. Ambedkar called Article 32 the 'Heart and Soul' of the Constitution! It gives the right to move the Supreme Court directly for enforcement of Fundamental Rights. Rights mean nothing without remedies!" },
+    { q:"Which writ is issued to produce a detained person before court?", opts:["Mandamus","Certiorari","Habeas Corpus","Quo Warranto"], ans:2, cat:"Writs", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Habeas Corpus means 'You shall have the body'! It protects citizens from unlawful detention. The court orders the government to produce the detainee and justify the arrest. Liberty's guardian!" }
+  ],
+  3: [
+    { q:"How many Fundamental Rights are currently guaranteed in the Constitution?", opts:["7","6","8","5"], ans:1, cat:"Fundamental Rights", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Currently there are 6 Fundamental Rights. The Right to Property was removed by the 44th Amendment in 1978, making it a legal right under Article 300A. Originally there were 7!" },
+    { q:"Which Article protects against arbitrary arrest?", opts:["Article 20","Article 21","Article 22","Article 23"], ans:2, cat:"Right to Freedom", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 22 provides protection against arbitrary arrest. An arrested person must be informed of the charges, produced before a magistrate within 24 hours, and has the right to consult a lawyer!" },
+    { q:"Article 19(1)(g) gives freedom to practice any profession. This can be restricted by:", opts:["President's order","State under reasonable restrictions","Supreme Court","Prime Minister"], ans:1, cat:"Right to Freedom", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The State can impose reasonable restrictions under Article 19(6) for professional qualifications and public interest. You cannot claim Article 19 to practice medicine without a degree!" },
+    { q:"Which Article allows special provisions for educationally backward classes?", opts:["Article 15(3)","Article 15(4)","Article 16(4)","Article 17"], ans:1, cat:"Right to Equality", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 15(4) allows the State to make special provisions for advancement of socially and educationally backward classes or Scheduled Castes and Tribes. This is the basis for reservations in education!" },
+    { q:"Right to Education as Fundamental Right is under which Article?", opts:["Article 21","Article 21A","Article 29","Article 45"], ans:1, cat:"Right to Education", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 21A, inserted by the 86th Amendment (2002), provides FREE and COMPULSORY education for children between 6-14 years. Education is now a Fundamental Right, beta ji!" },
+    { q:"Which Article prohibits traffic in human beings?", opts:["Article 22","Article 23","Article 24","Article 25"], ans:1, cat:"Right Against Exploitation", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 23 prohibits traffic in human beings, begar (forced labour), and other similar forms of forced labour. Violation is a punishable offence. Human dignity cannot be bought or sold!" },
+    { q:"Freedom of conscience is part of which Article?", opts:["Article 19","Article 21","Article 25","Article 29"], ans:2, cat:"Right to Religion", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 25 gives freedom of conscience and the right to freely profess, practise, and propagate religion. Conscience means your inner conviction — no one can force you to believe anything!" },
+    { q:"The writ of Mandamus is issued to:", opts:["Release an unlawful prisoner","Command a public official to perform a duty","Transfer a case to higher court","Question a person's authority to hold office"], ans:1, cat:"Writs", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Mandamus means 'We command'! It orders a public official, court, or body to do what the law requires. If a government officer refuses to issue a certificate they must issue, Mandamus forces them!" },
+    { q:"Which Fundamental Right was described as 'Golden Triangle' along with Articles 14 and 21?", opts:["Article 17","Article 19","Article 22","Article 32"], ans:1, cat:"Fundamental Rights", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Articles 14 (Equality), 19 (Freedoms), and 21 (Life & Liberty) form the 'Golden Triangle' of the Constitution. They are inter-related and mutually supportive. Touch one, you affect all three!" },
+    { q:"Article 30 gives minorities the right to:", opts:["Only religious instruction","Establish and administer educational institutions","Vote in separate constituencies","Separate judiciary"], ans:1, cat:"Cultural Rights", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 30 gives religious and linguistic minorities the right to establish and administer their own educational institutions. This protects minority culture and ensures educational freedom!" }
+  ],
+  4: [
+    { q:"Directive Principles of State Policy are contained in which Part?", opts:["Part III","Part IV","Part V","Part VI"], ans:1, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"DPSPs are in Part IV. They are guidelines for the government to create a just society. Unlike Fundamental Rights, they are NOT justiciable — courts cannot enforce them directly!" },
+    { q:"DPSPs were borrowed from which country's Constitution?", opts:["USA","UK","Ireland","Australia"], ans:2, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Directive Principles were borrowed from the Irish Constitution! Our founding fathers were inspired by Ireland's struggle for independence and its socio-economic goals for citizens." },
+    { q:"Which Article provides for equal pay for equal work?", opts:["Article 39(a)","Article 39(d)","Article 41","Article 43"], ans:1, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 39(d) directs the State to ensure equal pay for equal work for both men and women. Though a DPSP and not enforceable in court, it's a strong policy directive against wage discrimination!" },
+    { q:"Article 44 directs the State to secure a Uniform Civil Code. This means:", opts:["One religion for all","Same personal laws for all citizens","Same criminal laws","Uniform tax code"], ans:1, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 44 envisions a Uniform Civil Code — same laws governing personal matters like marriage, divorce, and inheritance for all citizens regardless of religion. This remains a debated topic in India!" },
+    { q:"Which Article makes it a duty of the state to provide free legal aid?", opts:["Article 39A","Article 41","Article 43","Article 45"], ans:0, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 39A directs the State to provide free legal aid to ensure justice is not denied due to economic reasons. This led to the Legal Services Authorities Act and Lok Adalats!" },
+    { q:"Which case established that DPSPs have PRIORITY over Fundamental Rights?", opts:["Kesavananda Bharati","Minerva Mills","Golak Nath","Maneka Gandhi"], ans:1, cat:"Case Laws", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"In the Minerva Mills case (1980), the Supreme Court struck down the 42nd Amendment which tried to give DPSPs absolute priority over FRs. The court said HARMONY between them is the key!" },
+    { q:"Article 47 directs the state to raise the level of:", opts:["Military strength","Nutrition and standard of living","Literacy rate","Foreign relations"], ans:1, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 47 directs the state to raise the level of nutrition and standard of living of its people and improve public health. It also says the state shall try to prohibit intoxicating drinks and drugs!" },
+    { q:"Panchayati Raj institutions are directed under which Article?", opts:["Article 40","Article 44","Article 46","Article 48"], ans:0, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 40 directs the State to organise village Panchayats. Later, the 73rd Amendment (1992) made Panchayati Raj institutions constitutional — converting a DPSP into reality!" },
+    { q:"Which Article prohibits cow slaughter?", opts:["Article 46","Article 47","Article 48","Article 49"], ans:2, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 48 directs the State to take steps to prohibit slaughter of cows, calves, and other milch cattle. This DPSP is NOT the same as a Fundamental Right — states have laws based on this directive!" },
+    { q:"Which DPSP relates to participation of workers in management of industries?", opts:["Article 38","Article 41","Article 43A","Article 46"], ans:2, cat:"DPSP", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 43A, added by the 42nd Amendment, directs the State to take steps to secure participation of workers in the management of industries. Workers aren't just labour — they're stakeholders!" }
+  ],
+  5: [
+    { q:"Fundamental Duties are contained in which Article?", opts:["Article 49A","Article 51","Article 51A","Article 52"], ans:2, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Fundamental Duties are listed in Article 51A, Part IVA. They were added by the 42nd Amendment in 1976 based on the recommendations of the Swaran Singh Committee. We have 11 duties now!" },
+    { q:"How many Fundamental Duties were originally added in 1976?", opts:["8","10","11","12"], ans:1, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Originally 10 Fundamental Duties were added in 1976. The 11th duty — to provide education to children between 6-14 years — was added by the 86th Amendment in 2002!" },
+    { q:"Which Fundamental Duty talks about protecting the national heritage?", opts:["Article 51A(f)","Article 51A(g)","Article 51A(h)","Article 51A(e)"], ans:0, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 51A(f) says it is a duty of every citizen to value and preserve the rich heritage of our composite culture. Our temples, monuments, art forms, and traditions — they belong to all of us!" },
+    { q:"Which Fundamental Duty requires promoting scientific temper?", opts:["51A(g)","51A(h)","51A(i)","51A(j)"], ans:1, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 51A(h) requires citizens to develop scientific temper, humanism, and the spirit of inquiry and reform. India's progress depends on rational thinking, not superstition!" },
+    { q:"Are Fundamental Duties enforceable in court?", opts:["Yes, absolutely","No, they are non-justiciable","Only in Supreme Court","Only during Emergency"], ans:1, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Fundamental Duties are NOT legally enforceable or justiciable — you can't be taken to court for failing a duty. However, Parliament can enact laws to implement them. They are moral obligations!" },
+    { q:"Fundamental Duties were inspired by which country's Constitution?", opts:["USA","China","USSR (Soviet Union)","France"], ans:2, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Fundamental Duties were inspired by the Constitution of the erstwhile USSR (Soviet Union). The Swaran Singh Committee that recommended them was influenced by socialist constitutions." },
+    { q:"Which duty specifically mentions safeguarding public property?", opts:["51A(h)","51A(i)","51A(j)","51A(k)"], ans:1, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 51A(i) says it is a duty of every citizen to safeguard public property and abjure violence. When you damage a bus or government property, you're violating a Fundamental Duty!" },
+    { q:"The duty to defend the country and render national service is under:", opts:["51A(a)","51A(b)","51A(c)","51A(d)"], ans:3, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 51A(d) says every citizen must defend the country and render national service when called upon. This doesn't just mean army service — it includes every form of contribution to the nation!" },
+    { q:"Which duty requires striving towards excellence?", opts:["51A(i)","51A(j)","51A(k)","51A(l)"], ans:1, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 51A(j) directs every citizen to strive towards excellence in all spheres of individual and collective activity. Always try to be your best — it's not just a motivational quote, it's a Constitutional duty!" },
+    { q:"Which Constitutional body recommended adding Fundamental Duties?", opts:["Sarkaria Commission","Swaran Singh Committee","National Commission","Planning Commission"], ans:1, cat:"Fundamental Duties", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Swaran Singh Committee (1976) recommended the addition of Fundamental Duties. It suggested 8 duties — the government added 10. These balance rights with responsibilities!" }
+  ],
+  6: [
+    { q:"What is the maximum strength of the Lok Sabha?", opts:["543","545","552","550"], ans:2, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The maximum strength of Lok Sabha is 552 — 530 from states, 20 from Union Territories, and 2 Anglo-Indian nominated members. Currently 543 seats are elected!" },
+    { q:"The Rajya Sabha is a:", opts:["Temporary house","Permanent house","Elected house","Term-based house"], ans:1, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Rajya Sabha is a PERMANENT House — it never dissolves! One-third of its members retire every two years. This gives continuity to legislation. The Lok Sabha can be dissolved but Rajya Sabha cannot!" },
+    { q:"Money Bills can be introduced only in which House?", opts:["Rajya Sabha","Lok Sabha","Either House","Joint Session"], ans:1, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Money Bills can only be introduced in the LOK SABHA. The Rajya Sabha can only suggest amendments but cannot reject or delay them beyond 14 days. Money power lies with the people's house!" },
+    { q:"What is the term of a Rajya Sabha member?", opts:["5 years","4 years","6 years","7 years"], ans:2, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Each Rajya Sabha member serves a term of 6 years. One-third retire every 2 years. This rotation ensures experience and continuity in the upper house." },
+    { q:"Who presides over the joint sitting of both Houses of Parliament?", opts:["President","Vice President","Speaker of Lok Sabha","Chief Justice"], ans:2, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The SPEAKER of Lok Sabha presides over Joint Sessions of Parliament. Joint sessions are called to resolve deadlocks between the two Houses on ordinary bills. Very rare — only 3 times in history!" },
+    { q:"The minimum age to become a member of Lok Sabha is:", opts:["18 years","21 years","25 years","30 years"], ans:2, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"A person must be at least 25 years old to contest Lok Sabha elections. For Rajya Sabha, the minimum age is 30. You must also be a citizen of India and a registered voter!" },
+    { q:"Which Article deals with the procedure for Constitutional Amendment?", opts:["Article 352","Article 356","Article 368","Article 370"], ans:2, cat:"Amendment", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 368 empowers Parliament to amend the Constitution. Some provisions require a simple majority, some need two-thirds majority, and some also need ratification by half the state legislatures!" },
+    { q:"No confidence motion can be passed against:", opts:["President","Prime Minister","Speaker of Lok Sabha","Both PM and Speaker"], ans:2, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"No-confidence motion CANNOT be passed against the Speaker while conducting House business. The Speaker's position is protected for impartiality. No-confidence can remove the PM and Cabinet!" },
+    { q:"Question Hour in Parliament occurs:", opts:["Last hour of the day","First hour of each sitting","Only on Fridays","Twice a week"], ans:1, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Question Hour is the FIRST hour of every Parliamentary sitting. MPs question ministers about government work. It is democracy's most vibrant hour — accountability in action!" },
+    { q:"The concept of Parliamentary privileges in India is derived from:", opts:["USA","UK (Westminster)","France","Australia"], ans:1, cat:"Parliament", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Parliamentary privileges in India are derived from the Westminster model of UK. Articles 105 and 194 protect MPs and MLAs from prosecution for anything said or done in Parliament/Assembly!" }
+  ],
+  7: [
+    { q:"Who is the Constitutional Head of India?", opts:["Prime Minister","Chief Justice","President","Vice President"], ans:2, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The PRESIDENT is the Constitutional (ceremonial) head of India. The real executive power lies with the Prime Minister and Council of Ministers. The President acts on the advice of the Cabinet!" },
+    { q:"The President of India is elected by:", opts:["Direct election by people","Electoral College","Both Houses of Parliament","Lok Sabha only"], ans:1, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The President is elected by an Electoral College comprising elected members of both Houses of Parliament AND elected members of all State Legislative Assemblies. The system uses proportional representation!" },
+    { q:"The President can declare National Emergency under which Article?", opts:["Article 352","Article 356","Article 360","Article 370"], ans:0, cat:"Emergency", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 352 deals with National Emergency on grounds of war, external aggression, or armed rebellion. Such an emergency was declared thrice — 1962, 1971, and 1975!" },
+    { q:"Who is the head of the Council of Ministers?", opts:["President","Vice President","Prime Minister","Speaker"], ans:2, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The PRIME MINISTER heads the Council of Ministers. Article 74 says the President shall act on the advice of the Cabinet headed by the PM. The PM is the real executive head of India!" },
+    { q:"President's Rule in a state is imposed under which Article?", opts:["Article 352","Article 356","Article 360","Article 364"], ans:1, cat:"Emergency", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 356 allows imposition of President's Rule when a state's Constitutional machinery fails. The state is then governed by the Centre through the Governor." },
+    { q:"The President must take oath before whom?", opts:["Prime Minister","Speaker","Chief Justice of India","Vice President"], ans:2, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Chief Justice of India administers the oath of office to the President. The Vice President takes oath before the President. The PM takes oath before the President. Hierarchy matters!" },
+    { q:"Which Article describes the duties of the Prime Minister?", opts:["Article 74","Article 75","Article 78","Article 80"], ans:2, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 78 describes the duties of the PM — to communicate to the President all Cabinet decisions, information about administration, and proposed legislation. The PM is the vital link between Cabinet and President!" },
+    { q:"The President of India holds office for:", opts:["4 years","5 years","6 years","Life"], ans:1, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The President serves a term of 5 years. There is NO limit on re-election — a President can be re-elected indefinitely! The President can also be removed by impeachment by Parliament." },
+    { q:"Financial Emergency under Article 360 has been proclaimed:", opts:["Once in 1975","Twice","Three times","Never"], ans:3, cat:"Emergency", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Financial Emergency under Article 360 has NEVER been proclaimed in India's history! It would allow the Centre to give directions to states about financial matters." },
+    { q:"Governor of a state is appointed by:", opts:["Chief Minister","State Legislature","President","Prime Minister"], ans:2, cat:"Executive", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Governor is appointed by the PRESIDENT of India on the advice of the PM. The Governor serves at the pleasure of the President, meaning they can be removed at any time. The Governor is the Centre's representative in the state!" }
+  ],
+  8: [
+    { q:"The Supreme Court was established in which year?", opts:["1947","1950","1953","1956"], ans:1, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Supreme Court of India was established on 26 January 1950. It replaced the Federal Court of India. Justice Harilal Kania was its first Chief Justice!" },
+    { q:"The Supreme Court has original jurisdiction in disputes between:", opts:["Citizens and state","Two or more states","Any two citizens","PM and President"], ans:1, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Under Article 131, the Supreme Court has EXCLUSIVE original jurisdiction in disputes between the Government of India and one or more States, or between two or more States." },
+    { q:"Judicial Review in India means:", opts:["Courts review all laws","Courts examine laws for Constitutionality","Parliament reviews judgments","President reviews court orders"], ans:1, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Judicial Review is the power of courts to examine laws and government actions for their Constitutionality. Any law violating the Constitution can be struck down. This is the guardian function of our judiciary!" },
+    { q:"Judges of the Supreme Court are appointed by:", opts:["Parliament","Prime Minister","President in consultation with CJI","Chief Justice alone"], ans:2, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Supreme Court judges are appointed by the President in consultation with the Chief Justice of India (Collegium System). The Collegium of senior judges recommends names, and the President formally appoints them!" },
+    { q:"The retirement age of Supreme Court judges is:", opts:["60 years","62 years","65 years","70 years"], ans:2, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Supreme Court judges retire at 65 years. High Court judges retire at 62 years. After retirement, Supreme Court judges CANNOT practice in any court in India — to maintain judicial independence!" },
+    { q:"Public Interest Litigation (PIL) was pioneered in India by:", opts:["Justice V.R. Krishna Iyer","Justice P.N. Bhagwati","Justice Y.V. Chandrachud","Justice H.R. Khanna"], ans:1, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Justice P.N. Bhagwati and Justice V.R. Krishna Iyer pioneered PIL in India in the 1980s. PIL democratized justice — anyone can file a case on behalf of those who cannot access courts themselves!" },
+    { q:"Which case established the 'Basic Structure' doctrine?", opts:["Golak Nath Case","Kesavananda Bharati Case","Minerva Mills Case","Maneka Gandhi Case"], ans:1, cat:"Case Laws", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Kesavananda Bharati v. State of Kerala (1973) — the most important Constitutional case! The Supreme Court held that Parliament CANNOT amend the basic structure of the Constitution." },
+    { q:"Contempt of Court can result in:", opts:["Fine only","Imprisonment only","Both fine and imprisonment","Warning only"], ans:2, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Contempt of Court under Articles 129 and 215 can result in BOTH fine and imprisonment up to 6 months. Courts must be respected for justice to function. Defying court orders undermines the rule of law!" },
+    { q:"What is the current sanctioned strength of Supreme Court judges?", opts:["26","30","34","40"], ans:2, cat:"Judiciary", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The Supreme Court currently has a sanctioned strength of 34 judges including the Chief Justice. This was increased from 31 in 2019. Despite this, there's a massive backlog of cases in Indian courts!" },
+    { q:"Which writ is used to question the legality of a person holding a public office?", opts:["Habeas Corpus","Mandamus","Certiorari","Quo Warranto"], ans:3, cat:"Writs", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Quo Warranto means 'By what authority?' It's issued to inquire by what authority a person holds a public office. If appointed illegally, the court can remove them. A check against unauthorized power!" }
+  ],
+  9: [
+    { q:"India's federal structure gives residuary powers to:", opts:["States","Centre (Parliament)","Both equally","Supreme Court"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Unlike USA, in India PARLIAMENT (Centre) has residuary powers under Article 248. Any subject not listed in any Schedule List belongs to Parliament. Centre is stronger!" },
+    { q:"The 7th Schedule has how many Lists?", opts:["2","3","4","5"], ans:1, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 7th Schedule has 3 Lists — Union List (97 subjects, Centre), State List (66 subjects, States), and Concurrent List (47 subjects, Both). In conflicts on Concurrent List, Central law prevails!" },
+    { q:"Which List contains subjects like Police, Public Health, Agriculture?", opts:["Union List","State List","Concurrent List","None of these"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Police, Public Health, Agriculture, Land are in the STATE LIST. States have exclusive jurisdiction over these. But Centre can take over during emergencies or if Parliament legislates in national interest!" },
+    { q:"Education was moved to which List by the 42nd Amendment?", opts:["Union List","Concurrent List","State List","Removed from all lists"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Originally Education was in the State List. The 42nd Amendment (1976) moved it to the CONCURRENT LIST, allowing both Centre and States to legislate. This is why we have both state boards and CBSE!" },
+    { q:"The Inter-State Council is established under:", opts:["Article 261","Article 263","Article 280","Article 312"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 263 empowers the President to establish an Inter-State Council for coordination between Centre and States. It's a forum for discussing policies of common interest. Federalism needs dialogue!" },
+    { q:"Which Article deals with the All India Services?", opts:["Article 308","Article 309","Article 312","Article 315"], ans:2, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 312 empowers Parliament to create All India Services (IAS, IPS, IFS). These officers work for both Centre and States, acting as the steel frame of Indian federalism and administration!" },
+    { q:"GST was introduced to replace:", opts:["Income Tax","Multiple indirect taxes","Customs duty alone","Direct taxes"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"GST, introduced by the 101st Amendment in 2017, replaced a complex web of multiple indirect taxes. Article 279A created the GST Council — a cooperative federalism masterpiece!" },
+    { q:"Which Article allows the Centre to give directions to States?", opts:["Article 254","Article 256","Article 263","Article 301"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 256 says States must ensure compliance with Central laws, and the Centre can give necessary directions to States. This is a key centralizing feature — Centre can override state administration!" },
+    { q:"Finance Commission is established under which Article?", opts:["Article 270","Article 275","Article 280","Article 282"], ans:2, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"Article 280 establishes the Finance Commission every 5 years. It recommends how taxes collected by Centre should be shared with States. Currently the 15th Finance Commission is in operation!" },
+    { q:"Which amendment gave Constitutional status to Panchayati Raj?", opts:["72nd","73rd","74th","75th"], ans:1, cat:"Federalism", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 73rd Amendment (1992) gave Constitutional status to Panchayati Raj by adding Part IX and 11th Schedule. The 74th Amendment did the same for Urban Local Bodies. A third tier of government was born!" }
+  ],
+  10: [
+    { q:"Which Schedule contains the oath taken by the President?", opts:["1st Schedule","2nd Schedule","3rd Schedule","4th Schedule"], ans:2, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 3rd Schedule contains forms of oaths and affirmations — for the President, VPs, Ministers, MPs, Judges, and CAG! All the solemn promises that bind our constitutional functionaries!" },
+    { q:"The Anti-Defection Law is contained in which Schedule?", opts:["8th Schedule","9th Schedule","10th Schedule","11th Schedule"], ans:2, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 10th Schedule (added by 52nd Amendment, 1985) contains the Anti-Defection Law. An MP/MLA who defects from their party can be disqualified. Aya Ram, Gaya Ram era led to this reform!" },
+    { q:"How many languages are in the 8th Schedule of the Constitution?", opts:["14","18","22","24"], ans:2, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 8th Schedule currently has 22 recognized languages. Originally 14, then 18, now 22 — including Bodo, Dogri, Maithili, Santali, etc. These languages get government support and official recognition!" },
+    { q:"Which Schedule allocates seats to states in the Rajya Sabha?", opts:["2nd Schedule","3rd Schedule","4th Schedule","5th Schedule"], ans:2, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 4th Schedule allocates seats to states and Union Territories in the Rajya Sabha. UP has the most seats (31) due to its large population. The allocation reflects each state's importance!" },
+    { q:"The 9th Schedule was added to protect:", opts:["Tribal rights","Laws from judicial review","Religious rights","Minority rights"], ans:1, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 9th Schedule (added by 1st Amendment, 1951) protects certain laws from judicial review. But the Supreme Court in I.R. Coelho case (2007) held that laws in 9th Schedule CAN be challenged if they violate Basic Structure!" },
+    { q:"Tribal areas administration in which states is covered by 5th Schedule?", opts:["J&K and Ladakh","Assam and Meghalaya","States other than Assam, Meghalaya, Tripura, Mizoram","All northeastern states"], ans:2, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 5th Schedule covers tribal area administration in states OTHER THAN Assam, Meghalaya, Tripura, and Mizoram. Those northeastern states have their own 6th Schedule with more autonomous administration!" },
+    { q:"The 2nd Schedule provides for salaries of:", opts:["All government employees","Constitutional functionaries","Parliament members","State ministers"], ans:1, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 2nd Schedule contains provisions relating to emoluments, allowances, and privileges of the President, Governors, Speakers, Deputy Speakers, Judges, and the Comptroller and Auditor General!" },
+    { q:"Which is the FIRST Schedule of the Constitution?", opts:["Languages","Salaries","States and UTs with territories","Oath forms"], ans:2, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 1st Schedule lists all the States and Union Territories of India along with their territories. Any new state or change in boundaries requires amending this schedule!" },
+    { q:"The 11th Schedule was added by which Amendment?", opts:["72nd","73rd","74th","75th"], ans:1, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 73rd Amendment (1992) added the 11th Schedule, which lists 29 subjects that can be transferred to Panchayats. Agriculture, social forestry, rural housing — local governance handles these now!" },
+    { q:"The 12th Schedule relates to powers of:", opts:["Panchayats","Municipalities (Urban local bodies)","High Courts","State PSCs"], ans:1, cat:"Schedules", img:"https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=640&q=80", exp:"The 12th Schedule (74th Amendment, 1992) lists 18 matters that can be transferred to Municipalities — urban planning, public health, water supply, slum improvement. Cities need local democracy too!" }
+  ]
+};
+
+// GAME STATE
+let state = {
+  currentLevel: 1,
+  questions: [],
+  currentQ: 0,
+  score: 0,
+  streak: 0,
+  maxStreak: 0,
+  correct: 0,
+  wrong: 0,
+  timer: null,
+  timeLeft: 20,
+  totalTime: 20,
+  answered: false,
+  results: [],
+  powerups: { '50-50': 2, 'time': 2, 'hint': 3 }
+};
+
+function initLevelSelect() {
+  const grid = document.getElementById('levelsGrid');
+  const progress = getProgress();
+  grid.innerHTML = '';
+  
+  LEVELS.forEach((level, idx) => {
+    const completed = progress.completedLevels?.includes(level.id);
+    const locked = idx > 0 && !progress.completedLevels?.includes(idx);
+    
+    const btn = document.createElement('div');
+    btn.className = `level-btn ${completed ? 'completed' : ''} ${locked ? 'locked' : ''}`;
+    
+    const diffClass = {
+      'Beginner': 'diff-easy',
+      'Medium': 'diff-medium',
+      'Hard': 'diff-hard',
+      'Expert': 'diff-expert',
+      'Master': 'diff-expert'
+    }[level.diff] || 'diff-easy';
+    
+    btn.innerHTML = `
+      <div class="lbtn-num">L${level.id}</div>
+      <div class="lbtn-name">${level.name}</div>
+      <span class="lbtn-diff ${diffClass}">${level.diff}</span>
+    `;
+    
+    if (!locked) {
+      btn.onclick = () => openLevel(level.id);
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function openLevel(levelId) {
+  state.currentLevel = levelId;
+  const lvl = LEVELS[levelId - 1];
+  
+  document.getElementById('introTitle').textContent = `⚡ Level ${levelId}`;
+  document.getElementById('introDesc').textContent = `${lvl.name} — ${lvl.diff} | ${lvl.time}s per question | +${lvl.pts} pts each`;
+  document.getElementById('introOverlay').style.display = 'flex';
+}
+
+function startGamePlay() {
+  document.getElementById('introOverlay').style.display = 'none';
+  showScreen('gameScreen');
+  
+  const lvl = LEVELS[state.currentLevel - 1];
+  const qs = QUESTIONS[state.currentLevel] || [];
+  
+  state.questions = qs.length > 0 ? [...qs].sort(() => Math.random() - 0.5) : [];
+  state.currentQ = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.results = [];
+  state.powerups = { '50-50': 2, 'time': 2, 'hint': 3 };
+  state.totalTime = lvl.time;
+  
+  document.getElementById('hudLevel').textContent = state.currentLevel;
+  document.getElementById('liLevel').textContent = state.currentLevel;
+  document.getElementById('liDiff').textContent = lvl.diff;
+  document.getElementById('liTime').textContent = lvl.time + 's';
+  document.getElementById('liPts').textContent = '+' + lvl.pts;
+  document.getElementById('liTopic').textContent = lvl.topic;
+  document.getElementById('qTotal').textContent = state.questions.length;
+  
+  updatePowerupDisplay();
+  buildProgressDots();
+  loadQuestion();
+}
+
+function buildProgressDots() {
+  const wrap = document.getElementById('qProgress');
+  wrap.innerHTML = '';
+  state.questions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot' + (i === 0 ? ' current' : '');
+    dot.id = `dot-${i}`;
+    wrap.appendChild(dot);
+  });
+}
+
+function updateProgressDot(index, status) {
+  const dot = document.getElementById(`dot-${index}`);
+  if (dot) dot.className = `q-dot ${status}`;
+}
+
+function loadQuestion() {
+  const q = state.questions[state.currentQ];
+  state.answered = false;
+  
+  document.getElementById('qNum').textContent = state.currentQ + 1;
+  document.getElementById('qNumText').textContent = state.currentQ + 1;
+  document.getElementById('scoreDisplay').textContent = state.score;
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('qCategory').textContent = q.cat;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qImage').src = q.img;
+  
+  const opts = q.opts.map((text, i) => ({ text, originalIndex: i }));
+  opts.sort(() => Math.random() - 0.5);
+  q._shuffled = opts;
+  
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ans-btn';
+    btn.innerHTML = `<span class="ans-label">${labels[i]}</span><span class="ans-text">${opt.text}</span>`;
+    btn.onclick = () => selectAnswer(i, btn, q);
+    grid.appendChild(btn);
+  });
+  
+  setUncleMood('thinking', 'Read carefully, beta! Think before you tap! 🤔');
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timer);
+  state.timeLeft = state.totalTime;
+  updateTimer();
+  
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimer();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  const num = document.getElementById('timerNum');
+  const circle = document.getElementById('timerCircle');
+  
+  num.textContent = state.timeLeft;
+  
+  const circumference = 2 * Math.PI * 25;
+  const progress = state.timeLeft / state.totalTime;
+  const offset = circumference * (1 - progress);
+  
+  circle.style.strokeDasharray = circumference;
+  circle.style.strokeDashoffset = offset;
+  
+  if (state.timeLeft <= 5) {
+    circle.style.stroke = '#fc8181';
+  } else if (state.timeLeft <= 10) {
+    circle.style.stroke = '#f6ad55';
+  } else {
+    circle.style.stroke = 'var(--orange)';
+  }
+}
+
+function timeUp() {
+  if (state.answered) return;
+  state.answered = true;
+  
+  const q = state.questions[state.currentQ];
+  const correctOriginalIndex = q.ans;
+  
+  document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+  
+  const btns = document.querySelectorAll('.ans-btn');
+  const shuffled = q._shuffled;
+  btns.forEach((btn, i) => {
+    if (shuffled[i].originalIndex === correctOriginalIndex) {
+      btn.classList.add('reveal-correct');
+    }
+  });
+  
+  state.streak = 0;
+  state.wrong++;
+  state.results.push({ q: q.q, correct: false, ans: q.opts[correctOriginalIndex] });
+  updateProgressDot(state.currentQ, 'wrong');
+  
+  showFeedback('⏰', '#f6ad55');
+  setUncleMood('explain', `⏰ Time's up! Answer: "${q.opts[correctOriginalIndex]}"`);
+  
+  document.getElementById('streakCount').textContent = state.streak;
+  setTimeout(() => nextQuestion(), 3500);
+}
+
+function selectAnswer(shuffledIndex, btn, q) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timer);
+  
+  const correctOriginalIndex = q.ans;
+  const selectedOriginalIndex = q._shuffled[shuffledIndex].originalIndex;
+  const isCorrect = selectedOriginalIndex === correctOriginalIndex;
+  
+  document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+  
+  if (isCorrect) {
+    btn.classList.add('correct');
+    
+    const timeBonus = Math.floor(state.timeLeft * 5);
+    const streakBonus = state.streak * 10;
+    const pts = LEVELS[state.currentLevel - 1].pts + timeBonus + streakBonus;
+    state.score += pts;
+    state.streak++;
+    state.maxStreak = Math.max(state.maxStreak, state.streak);
+    state.correct++;
+    state.results.push({ q: q.q, correct: true, ans: q.opts[correctOriginalIndex] });
+    updateProgressDot(state.currentQ, 'done');
+    
+    document.getElementById('scoreDisplay').textContent = state.score;
+    document.getElementById('streakCount').textContent = state.streak;
+    
+    showFeedback('✓', '#68d391');
+    setUncleMood('success', `Excellent! +${pts} points! 🎉`);
+    
+    setTimeout(() => nextQuestion(), 2500);
+  } else {
+    btn.classList.add('wrong');
+    
+    const btns = document.querySelectorAll('.ans-btn');
+    const shuffled = q._shuffled;
+    btns.forEach((b, i) => {
+      if (shuffled[i].originalIndex === correctOriginalIndex) {
+        b.classList.add('reveal-correct');
+      }
+    });
+    
+    state.streak = 0;
+    state.wrong++;
+    state.results.push({ q: q.q, correct: false, ans: q.opts[correctOriginalIndex] });
+    updateProgressDot(state.currentQ, 'wrong');
+    
+    document.getElementById('scoreDisplay').textContent = state.score;
+    document.getElementById('streakCount').textContent = state.streak;
+    
+    showFeedback('✗', '#fc8181');
+    setUncleMood('explain', `Not correct! Answer: "${q.opts[correctOriginalIndex]}"`);
+    
+    setTimeout(() => nextQuestion(), 4000);
+  }
+}
+
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.questions.length) {
+    endGame();
+  } else {
+    loadQuestion();
+  }
+}
+
+function usePowerup(type) {
+  if (state.powerups[type] <= 0 || state.answered) return;
+  
+  if (type === '50-50') {
+    state.powerups['50-50']--;
+    document.getElementById('pu50c').textContent = `×${state.powerups['50-50']}`;
+    if (state.powerups['50-50'] === 0) document.getElementById('pu50').disabled = true;
+    
+    const q = state.questions[state.currentQ];
+    const correctOriginal = q.ans;
+    const btns = document.querySelectorAll('.ans-btn');
+    const shuffled = q._shuffled;
+    
+    let eliminated = 0;
+    btns.forEach((btn, i) => {
+      if (shuffled[i].originalIndex !== correctOriginal && eliminated < 2) {
+        btn.style.opacity = '0.2';
+        btn.disabled = true;
+        eliminated++;
+      }
+    });
+    setUncleMood('hint', "50:50! Two wrong answers removed. Choose from two! 🎯");
+    
+  } else if (type === 'time') {
+    state.powerups['time']--;
+    document.getElementById('puTimec').textContent = `×${state.powerups['time']}`;
+    if (state.powerups['time'] === 0) document.getElementById('puTime').disabled = true;
+    
+    state.timeLeft = Math.min(state.timeLeft + 10, state.totalTime);
+    updateTimer();
+    setUncleMood('hint', "+10 seconds! Use wisely! ⏰");
+    
+  } else if (type === 'hint') {
+    state.powerups['hint']--;
+    document.getElementById('puHintc').textContent = `×${state.powerups['hint']}`;
+    if (state.powerups['hint'] === 0) document.getElementById('puHint').disabled = true;
+    
+    const q = state.questions[state.currentQ];
+    const hint = q.exp.split('.')[0];
+    setUncleMood('hint', `💡 Hint: ${hint}`);
+  }
+}
+
+function updatePowerupDisplay() {
+  document.getElementById('pu50c').textContent = `×${state.powerups['50-50']}`;
+  document.getElementById('puTimec').textContent = `×${state.powerups['time']}`;
+  document.getElementById('puHintc').textContent = `×${state.powerups['hint']}`;
+}
+
+function setUncleMood(mood, text) {
+  const bubble = document.getElementById('uncleBubble');
+  bubble.className = 'uncle-bubble';
+  if (mood === 'explain') bubble.classList.add('error-mode');
+  if (mood === 'success') bubble.classList.add('success-mode');
+  bubble.textContent = text;
+}
+
+function showFeedback(symbol, color) {
+  const flash = document.getElementById('feedbackFlash');
+  flash.textContent = symbol;
+  flash.style.color = color;
+  flash.className = 'feedback-flash show';
+  setTimeout(() => {
+    flash.className = 'feedback-flash hide';
+    setTimeout(() => { flash.className = 'feedback-flash'; }, 300);
+  }, 600);
+}
+
+function launchConfetti(count) {
+  const colors = ['#FF9933','#138808','#D4AF37','#68d391','#fc8181','#4299e1'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 3000);
+    }, i * 40);
+  }
+}
+
+function endGame() {
+  clearInterval(state.timer);
+  
+  const pct = Math.round((state.correct / state.questions.length) * 100);
+  const passed = pct >= 60;
+  const xpGained = Math.floor(state.score * 0.1);
+  
+  if (passed) {
+    saveProgress(state.currentLevel, state.score, xpGained);
+    launchConfetti(60);
+  }
+  
+  let emoji = '😔';
+  let title = 'Keep Practicing!';
+  let sub = `You got ${state.correct}/${state.questions.length} correct.`;
+  if (pct >= 90) { emoji = '🏆'; title = 'Constitutional Master!'; sub = 'Incredible performance!'; }
+  else if (pct >= 75) { emoji = '⭐'; title = 'Excellent!'; sub = 'Great job!'; }
+  else if (pct >= 60) { emoji = '✅'; title = 'Level Cleared!'; sub = 'Good work!'; }
+  
+  const reviewHtml = state.results.map(r => `
+    <div class="rr-item ${r.correct ? 'correct' : 'wrong'}">
+      <div class="rr-icon">${r.correct ? '✓' : '✗'}</div>
+      <div>
+        <div class="rr-q">${r.q.substring(0, 60)}...</div>
+        <div class="rr-a">Answer: ${r.ans}</div>
+      </div>
+    </div>
+  `).join('');
+  
+  const card = document.getElementById('resultCard');
+  card.innerHTML = `
+    <div class="result-emoji">${emoji}</div>
+    <h2 class="result-title">${title}</h2>
+    <p class="result-subtitle">${sub}</p>
+    ${passed ? `<div class="xp-gained">+${xpGained} XP! 🌟</div>` : ''}
+    
+    <div class="result-stats">
+      <div class="rs-box"><div class="rs-val">${state.score}</div><div class="rs-label">Score</div></div>
+      <div class="rs-box"><div class="rs-val">${pct}%</div><div class="rs-label">Accuracy</div></div>
+      <div class="rs-box"><div class="rs-val">${state.maxStreak}🔥</div><div class="rs-label">Streak</div></div>
+    </div>
+    
+    <div class="result-review">
+      <div class="rr-title">📋 Review</div>
+      ${reviewHtml}
+    </div>
+    
+    <div class="result-btns">
+      <button class="btn-primary" onclick="retryLevel()">🔄 Retry</button>
+      ${passed && state.currentLevel < 20 ? `<button class="btn-primary" onclick="nextLevel()">Next ➡</button>` : ''}
+      <button class="btn-secondary" onclick="exitToLevels()">📋 Levels</button>
+    </div>
+  `;
+  
+  showScreen('resultScreen');
+}
+
+function retryLevel() {
+  showScreen('gameScreen');
+  startGamePlay();
+}
+
+function nextLevel() {
+  if (state.currentLevel < 20) {
+    state.currentLevel++;
+    openLevel(state.currentLevel);
+    showScreen('levelScreen');
+  }
+}
+
+function getProgress() {
+  try {
+    return JSON.parse(localStorage.getItem('rfq_progress') || '{}');
+  } catch { return {}; }
+}
+
+function saveProgress(levelId, score, xp) {
+  const p = getProgress();
+  if (!p.completedLevels) p.completedLevels = [];
+  if (!p.completedLevels.includes(levelId)) p.completedLevels.push(levelId);
+  if (!p.scores) p.scores = {};
+  p.scores[levelId] = Math.max(p.scores[levelId] || 0, score);
+  p.totalXP = (p.totalXP || 0) + xp;
+  localStorage.setItem('rfq_progress', JSON.stringify(p));
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function exitToLevels() {
+  clearInterval(state.timer);
+  document.getElementById('introOverlay').style.display = 'none';
+  showScreen('levelScreen');
+  initLevelSelect();
+}
+
+function goToDashboard() {
+  clearInterval(state.timer);
+  alert('Open dashboard.html to go back to the dashboard');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initLevelSelect();
+});
+</script>
+</body>
+</html>

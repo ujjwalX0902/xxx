@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scenario Deep Dive - Fight for Rights</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-orange: #FF9933;
+            --primary-green: #138808;
+            --dark-blue: #1B1F3B;
+            --darker-blue: #0F1629;
+            --text-light: #7F8C8D;
+            --accent-gold: #D4AF37;
+            --success: #00E676;
+            --danger: #FF5252;
+            --card-bg: #2A2F4A;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--darker-blue) 0%, var(--dark-blue) 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* HEADER */
+        .game-header {
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF7F1F 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(255, 153, 51, 0.3);
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .game-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        /* LEVEL SELECTOR */
+        .level-selector {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(42, 47, 74, 0.8) 100%);
+            border: 2px solid var(--primary-orange);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .level-selector h2 {
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+        }
+
+        .level-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .level-btn {
+            padding: 1rem;
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .level-btn:hover {
+            border-color: var(--primary-orange);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 153, 51, 0.2);
+        }
+
+        .level-btn.active {
+            background: var(--primary-orange);
+            border-color: var(--primary-orange);
+            color: white;
+        }
+
+        .difficulty-info {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 1rem;
+        }
+
+        /* SCENARIO SECTION */
+        .scenario-section {
+            background: linear-gradient(135deg, var(--card-bg) 0%, rgba(42, 47, 74, 0.8) 100%);
+            border: 2px solid rgba(255, 153, 51, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .scenario-section.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* SCENARIO HEADER */
+        .scenario-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 153, 51, 0.2);
+        }
+
+        .scenario-number {
+            color: var(--primary-orange);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .scenario-title {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .scenario-difficulty {
+            display: inline-block;
+            background: rgba(255, 153, 51, 0.2);
+            color: var(--primary-orange);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* SCENARIO IMAGE */
+        .scenario-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* SCENARIO CONTENT */
+        .scenario-content {
+            margin-bottom: 2rem;
+        }
+
+        .scenario-narrative {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary-orange);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            font-size: 1.05rem;
+        }
+
+        .scenario-context {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .context-box {
+            background: rgba(19, 136, 8, 0.1);
+            border: 1px solid rgba(19, 136, 8, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .context-label {
+            color: var(--primary-green);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .context-value {
+            color: white;
+            font-size: 1rem;
+        }
+
+        /* QUESTIONS */
+        .questions-section {
+            margin-bottom: 2rem;
+        }
+
+        .questions-section h3 {
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .question-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 3px solid transparent;
+        }
+
+        .question-number {
+            color: var(--primary-orange);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-text {
+            font-size: 1.05rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 153, 51, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: 500;
+            text-align: left;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: var(--primary-orange);
+            background: rgba(255, 153, 51, 0.1);
+            transform: translateX(5px);
+        }
+
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary-orange);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.8rem;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+
+        .option.selected {
+            border-color: var(--primary-orange);
+            background: rgba(255, 153, 51, 0.2);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: rgba(0, 230, 118, 0.2);
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background: rgba(255, 82, 82, 0.2);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* EXPLANATION */
+        .explanation {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            border-left: 4px solid var(--primary-green);
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .explanation h4 {
+            color: var(--accent-gold);
+            margin-bottom: 0.8rem;
+        }
+
+        .explanation-content {
+            color: white;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .article-reference {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid var(--accent-gold);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .learning-point {
+            background: rgba(19, 136, 8, 0.1);
+            border: 1px solid var(--primary-green);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        /* ANSWER FEEDBACK */
+        .answer-feedback {
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: slideIn 0.4s ease-out;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .answer-feedback.correct {
+            background: rgba(0, 230, 118, 0.2);
+            border: 2px solid var(--success);
+            color: var(--success);
+        }
+
+        .answer-feedback.incorrect {
+            background: rgba(255, 82, 82, 0.2);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .feedback-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .feedback-message {
+            flex: 1;
+        }
+
+        /* BUTTONS */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: space-between;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: 2px solid var(--primary-orange);
+            background: transparent;
+            color: var(--primary-orange);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: var(--primary-orange);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 153, 51, 0.3);
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF7F1F 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn.primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 153, 51, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* PROGRESS */
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.3);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary-orange), var(--primary-green));
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* RESULT SUMMARY */
+        .result-summary {
+            background: linear-gradient(135deg, rgba(19, 136, 8, 0.1) 0%, rgba(255, 153, 51, 0.1) 100%);
+            border: 2px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .result-summary.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            font-size: 2rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-orange);
+        }
+
+        .stat-box .label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .stat-box .value {
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        /* LOADING */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 153, 51, 0.1);
+            border-top: 4px solid var(--primary-orange);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .scenario-title {
+                font-size: 1.5rem;
+            }
+
+            .game-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- GAME HEADER -->
+        <div class="game-header">
+            <div class="game-title">
+                <span style="font-size: 2.5rem;">🔍</span>
+                <h1>Scenario Deep Dive</h1>
+            </div>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Streak</div>
+                    <div class="stat-value" id="streak">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Progress</div>
+                    <div class="stat-value" id="progress">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEVEL SELECTOR -->
+        <div class="level-selector" id="levelSelector">
+            <h2>Choose Your Difficulty Level</h2>
+            <div class="level-buttons">
+                <button class="level-btn active" onclick="selectLevel('beginner')">
+                    🌱 Beginner<br><small>Basic scenarios</small>
+                </button>
+                <button class="level-btn" onclick="selectLevel('intermediate')">
+                    📈 Intermediate<br><small>Complex cases</small>
+                </button>
+                <button class="level-btn" onclick="selectLevel('advanced')">
+                    🔥 Advanced<br><small>Real-life hard cases</small>
+                </button>
+                <button class="level-btn" onclick="selectLevel('expert')">
+                    👑 Expert<br><small>Supreme Court level</small>
+                </button>
+            </div>
+            <div class="difficulty-info" id="difficultyInfo">
+                Select a difficulty to begin. Harder scenarios give more rewards!
+            </div>
+        </div>
+
+        <!-- SCENARIO SECTIONS (will be populated) -->
+        <div id="scenariosContainer"></div>
+
+        <!-- RESULT SUMMARY -->
+        <div class="result-summary" id="resultSummary">
+            <div class="result-icon" id="resultIcon">🎉</div>
+            <div class="result-title" id="resultTitle">Game Complete!</div>
+            <p id="resultMessage"></p>
+            <div class="result-stats">
+                <div class="stat-box">
+                    <div class="label">Final Score</div>
+                    <div class="value" id="finalScore">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">Accuracy</div>
+                    <div class="value" id="finalAccuracy">0%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">XP Earned</div>
+                    <div class="value" id="finalXP">0</div>
+                </div>
+            </div>
+            <div class="button-group" style="justify-content: center; margin-top: 2rem;">
+                <button class="btn primary" onclick="resetGame()">Play Again</button>
+                <button class="btn" onclick="goToDashboard()">Back to Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SCENARIOS DATABASE - REAL LIFE HARD SCENARIOS
+        const scenariosDatabase = {
+            beginner: [
+                {
+                    id: 1,
+                    title: "The Workplace Wage Theft",
+                    difficulty: "Beginner",
+                    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800",
+                    narrative: `Raj works at a factory for 5 years. His employer deducts ₹5,000 from his monthly salary 
+                    without proper notice or documentation, claiming it's for "company losses." Raj protests, but the employer 
+                    threatens to fire him if he complains. Raj earns ₹15,000 per month and depends on every rupee for his family.`,
+                    
+                    context: [
+                        { label: "Worker", value: "Raj (5 years experience)" },
+                        { label: "Monthly Salary", value: "₹15,000" },
+                        { label: "Illegal Deduction", value: "₹5,000/month" },
+                        { label: "Threat", value: "Job termination" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "Which article protects Raj's right to fair wages?",
+                            options: [
+                                { text: "Article 14 - Equality Before Law", correct: false },
+                                { text: "Article 21 - Right to Life (includes right to livelihood)", correct: true },
+                                { text: "Article 19 - Freedom of Speech", correct: false },
+                                { text: "Article 25 - Freedom of Religion", correct: false }
+                            ],
+                            explanation: `Article 21's right to life extends to the right to livelihood. 
+                            The Supreme Court has ruled that earning wages to sustain life is protected under this article. 
+                            Illegal wage deduction is a violation of this fundamental right.`,
+                            article: "Article 21: Right to Life includes right to livelihood",
+                            learning: "Employers cannot arbitrarily deduct wages. This is protected by constitutional law."
+                        },
+                        {
+                            q: "What should Raj do?",
+                            options: [
+                                { text: "Accept the deduction silently", correct: false },
+                                { text: "File complaint with Labour Commissioner and approach Labour Court", correct: true },
+                                { text: "Resign immediately", correct: false },
+                                { text: "Threaten to strike alone", correct: false }
+                            ],
+                            explanation: `Raj should file a formal complaint with the Labour Commissioner and can approach 
+                            the Labour Court. The Factories Act and labour laws protect workers from illegal wage deductions. 
+                            The employer's threat of termination is also illegal retaliation.`,
+                            article: "Factories Act, Industrial Disputes Act",
+                            learning: "Constitutional rights are exercised through proper legal channels. Never give up on justice!"
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "The Hospital Emergency Refusal",
+                    difficulty: "Beginner",
+                    image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800",
+                    narrative: `Priya's 8-year-old son is hit by a motorcycle and rushed to a private hospital. 
+                    The hospital staff refuses to admit him to the ICU, demanding ₹3 lakh upfront deposit. Priya frantically 
+                    borrows ₹50,000 but it's not enough. 45 minutes are lost in negotiations. By the time she arranges the money, 
+                    her son has suffered internal bleeding complications that could have been prevented.`,
+                    
+                    context: [
+                        { label: "Victim", value: "8-year-old boy" },
+                        { label: "Injury", value: "Motorcycle accident" },
+                        { label: "Hospital Demand", value: "₹3 lakh upfront" },
+                        { label: "Time Lost", value: "45 minutes" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "Is the hospital's action constitutional?",
+                            options: [
+                                { text: "Yes, it's a private hospital's right", correct: false },
+                                { text: "No, Article 21 protects right to emergency healthcare", correct: true },
+                                { text: "Only applies to government hospitals", correct: false },
+                                { text: "Depends on hospital policies", correct: false }
+                            ],
+                            explanation: `The Supreme Court (Mohini Jain case) established that Article 21's right to life 
+                            includes emergency medical care. Private hospitals cannot refuse emergency treatment based on payment inability. 
+                            This was reaffirmed in the Paschim Banga Khet Mazdoor case.`,
+                            article: "Article 21: Right to Life (Mohini Jain case precedent)",
+                            learning: "No hospital, public or private, can refuse emergency care. Life comes before money."
+                        },
+                        {
+                            q: "What remedies can Priya seek?",
+                            options: [
+                                { text: "Nothing, hospitals have autonomy", correct: false },
+                                { text: "Sue hospital for damages and file criminal complaint", correct: true },
+                                { text: "Only file police report", correct: false },
+                                { text: "Accept and move on", correct: false }
+                            ],
+                            explanation: `Priya can file a case under tort law for negligence, file a criminal complaint for 
+                            endangering life, and approach the Medical Council for professional misconduct. She can claim damages 
+                            for medical negligence and violation of constitutional rights.`,
+                            article: "Article 21 violation, Criminal Law, Medical Negligence",
+                            learning: "Hospitals have legal and constitutional duty to provide emergency care first, payment later."
+                        }
+                    ]
+                }
+            ],
+            intermediate: [
+                {
+                    id: 3,
+                    title: "The Caste-Based Job Rejection",
+                    difficulty: "Intermediate",
+                    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800",
+                    narrative: `Arun, a Dalit applicant, clears all interviews for a government job with the highest score. 
+                    His merit is unquestionable. But when the selection committee saw his caste certificate, they rejected him, 
+                    claiming "we prefer candidates who help maintain social harmony." The selected candidate scored 30% less. 
+                    Arun has evidence of this discrimination through emails and witness statements.`,
+                    
+                    context: [
+                        { label: "Position", value: "Government Job" },
+                        { label: "Arun's Score", value: "95/100" },
+                        { label: "Selected Candidate Score", value: "65/100" },
+                        { label: "Reason for Rejection", value: "Caste-based" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "Which articles are violated?",
+                            options: [
+                                { text: "Only Article 14", correct: false },
+                                { text: "Articles 14, 15, 16, and 17", correct: true },
+                                { text: "Only Article 19", correct: false },
+                                { text: "Articles 21 and 25", correct: false }
+                            ],
+                            explanation: `Article 14 (equality before law), Article 15 (no discrimination on caste), 
+                            Article 16 (equal opportunity in employment), and Article 17 (abolition of untouchability) are all violated. 
+                            This is explicit caste-based discrimination, which is among the most severe constitutional violations.`,
+                            article: "Articles 14, 15, 16, 17 - Multiple violations",
+                            learning: "Caste-based discrimination is unconstitutional and criminal. Merit must be respected."
+                        },
+                        {
+                            q: "What is Arun's strongest legal action?",
+                            options: [
+                                { text: "Accept and try another job", correct: false },
+                                { text: "Approach National Human Rights Commission and Court", correct: true },
+                                { text: "File only with the department", correct: false },
+                                { text: "Approach media only", correct: false }
+                            ],
+                            explanation: `Arun should file a case in High Court under Articles 14, 15, 16 violations. He can also 
+                            approach the National Human Rights Commission. This is a strong case given the documented evidence of discrimination 
+                            and clear merit-based rejection. Courts take caste discrimination very seriously.`,
+                            article: "NHRC complaint, High Court writ petition",
+                            learning: "Constitutional courts can order job compensation, damages, and disciplinary action against officials."
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: "The Illegal School Suspension",
+                    difficulty: "Intermediate",
+                    image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800",
+                    narrative: `Isha, a 16-year-old student, wears a hijab to her government school consistently for 2 years. 
+                    One day, a new principal issues an order banning hijabs, claiming it's against "school uniformity policy." 
+                    When Isha refuses to remove it, she's suspended indefinitely without hearing her side. Her parents claim 
+                    it violates religious freedom. The school claims it's about discipline.`,
+                    
+                    context: [
+                        { label: "Student", value: "Isha (Age 16)" },
+                        { label: "Action", value: "Hijab Ban" },
+                        { label: "Previous Practice", value: "2 years allowed" },
+                        { label: "Punishment", value: "Indefinite suspension" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "Which articles protect Isha's right to wear hijab?",
+                            options: [
+                                { text: "Article 19 - Freedom of Speech", correct: false },
+                                { text: "Articles 25 & 26 - Freedom of Religion", correct: true },
+                                { text: "Article 21 - Right to Life", correct: false },
+                                { text: "Article 14 - Equality", correct: false }
+                            ],
+                            explanation: `Article 25 guarantees freedom to profess, practice, and propagate religion. 
+                            Wearing religious attire is part of practicing one's faith. Article 26 protects managing religious affairs. 
+                            The Supreme Court has consistently protected religious attire in educational institutions.`,
+                            article: "Articles 25 & 26: Freedom of Religion",
+                            learning: "Religious freedom includes right to religious dress. Schools cannot impose religious neutrality."
+                        },
+                        {
+                            q: "Is the suspension procedure constitutional?",
+                            options: [
+                                { text: "Yes, schools have authority", correct: false },
+                                { text: "No, violates right to due process and fair hearing", correct: true },
+                                { text: "Depends on school rules", correct: false },
+                                { text: "Yes if emergency exists", correct: false }
+                            ],
+                            explanation: `Even if the ban were justified (which it's not), the suspension procedure is unconstitutional. 
+                            Students have right to hearing before punishment (Article 21 - natural justice). The school must give notice, 
+                            allow her to present her case, and provide written reasons. Indefinite suspension without due process is illegal.`,
+                            article: "Article 21: Right to Due Process (natural justice principles)",
+                            learning: "Every punishment requires proper procedure and opportunity to be heard. No exceptions."
+                        }
+                    ]
+                }
+            ],
+            advanced: [
+                {
+                    id: 5,
+                    title: "The Environmental Disaster",
+                    difficulty: "Advanced",
+                    image: "https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=800",
+                    narrative: `A multinational chemical factory has been dumping untreated waste into a river for 8 years. 
+                    Fish populations died. Farmers' crops failed due to contaminated water. Children in nearby villages developed 
+                    skin diseases. The factory has all required "permits" from state officials. The government says "environmental 
+                    concerns cannot stop development." Victims number in thousands but are too poor to hire lawyers individually.`,
+                    
+                    context: [
+                        { label: "Duration", value: "8 years dumping" },
+                        { label: "Affected Population", value: "10,000+ villagers" },
+                        { label: "Health Impact", value: "Skin diseases, crop failure" },
+                        { label: "Factory Defense", value: "Has government permits" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "What constitutional right is being violated?",
+                            options: [
+                                { text: "Only Article 21", correct: false },
+                                { text: "Article 21 includes right to clean environment", correct: true },
+                                { text: "Environmental issues are not constitutional", correct: false },
+                                { text: "Only if deaths occur", correct: false }
+                            ],
+                            explanation: `The Supreme Court (Subhash Kumar case) ruled that Article 21's right to life includes 
+                            the right to clean air, water, and healthy environment. Pollution is a violation of this fundamental right. 
+                            Environmental protection is a constitutional obligation, not a luxury. Even permits cannot override this right.`,
+                            article: "Article 21: Right to Life (environmental protection)",
+                            learning: "Development without environmental protection is unconstitutional. Life is above profit."
+                        },
+                        {
+                            q: "What is the strongest legal remedy?",
+                            options: [
+                                { text: "Individual lawsuits only", correct: false },
+                                { text: "Public Interest Litigation (PIL) for class action", correct: true },
+                                { text: "Petition the state government", correct: false },
+                                { text: "Wait for government action", correct: false }
+                            ],
+                            explanation: `Public Interest Litigation allows any citizen to file in Supreme/High Court on behalf of 
+                            affected class. PIL is the strongest tool for environmental cases. Courts can order: factory closure, 
+                            pollution control installation, compensation to victims, and criminal prosecution of officials. 
+                            PIL is exactly designed for cases like this.`,
+                            article: "PIL (Public Interest Litigation) remedy",
+                            learning: "PIL empowers poor citizens to get justice against powerful polluters. Courts take these seriously."
+                        }
+                    ]
+                },
+                {
+                    id: 6,
+                    title: "The Police Fake Encounter",
+                    difficulty: "Advanced",
+                    image: "https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=800",
+                    narrative: `Vikram was arrested on suspicion of theft. Police claimed he attacked them while in custody, 
+                    so they shot him "in self-defense." He was unarmed. Two eyewitnesses (a fellow detainee and a constable) 
+                    say he was shot while sitting. The autopsy shows three bullets in his back. Police first report says one bullet, 
+                    then changed to three. No independent investigation done. His family has no resources for a case.`,
+                    
+                    context: [
+                        { label: "Suspect Status", value: "Unarmed detainee" },
+                        { label: "Police Claim", value: "Self-defense shooting" },
+                        { label: "Evidence", value: "3 bullets in back" },
+                        { label: "Eyewitnesses", value: "2 available" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "What is this violation called?",
+                            options: [
+                                { text: "Lawful police action", correct: false },
+                                { text: "Extra-judicial killing / encounter killing", correct: true },
+                                { text: "Accidental death", correct: false },
+                                { text: "Criminal negligence only", correct: false }
+                            ],
+                            explanation: `Extra-judicial or encounter killing means police killing a suspect without trial. 
+                            This is a grave constitutional violation. Even suspects, criminals, and accused persons retain 
+                            the right to life under Article 21. Supreme Court has condemned encounter killings and demanded 
+                            criminal prosecution of police involved.`,
+                            article: "Article 21: Right to Life (applies to all, even suspects)",
+                            learning: "No police officer has right to kill. Even if suspect is violent, deadly force must be last resort."
+                        },
+                        {
+                            q: "What should family do?",
+                            options: [
+                                { text: "Accept police story", correct: false },
+                                { text: "File FIR against police, approach court, demand CBI inquiry", correct: true },
+                                { text: "Only approach media", correct: false },
+                                { text: "Cannot challenge police", correct: false }
+                            ],
+                            explanation: `Family can file FIR against police for murder/culpable homicide, approach High Court for 
+                            justice, and demand CBI inquiry (independent federal agency). Supreme Court has ordered magisterial inquiry 
+                            in such cases. Compensation can be awarded to family. This is a strong case with eyewitness evidence 
+                            and inconsistent police statements.`,
+                            article: "Criminal Law, CRPC, Article 21 violation",
+                            learning: "Constitutional courts protect even the dead. Justice is enforceable even against police."
+                        }
+                    ]
+                }
+            ],
+            expert: [
+                {
+                    id: 7,
+                    title: "The Surveillance State",
+                    difficulty: "Expert",
+                    image: "https://images.unsplash.com/photo-1516062423479-7f3b6791b46d?w=800",
+                    narrative: `A new government law mandates all messaging apps decrypt user data for surveillance. 
+                    Political activists, journalists, and lawyers are monitored without warrants. The law defines "anti-national" 
+                    broadly including "criticism of government." A journalist is arrested for reporting on human rights violations, 
+                    with government claiming "national security." Courts initially allow the surveillance claiming "terrorism prevention."`,
+                    
+                    context: [
+                        { label: "Law", value: "Mandatory decryption" },
+                        { label: "Warrant Required", value: "None - bulk surveillance" },
+                        { label: "Targets", value: "Activists, journalists, lawyers" },
+                        { label: "Justification", value: "National security" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "Which fundamental right is most directly violated?",
+                            options: [
+                                { text: "Article 19 only", correct: false },
+                                { text: "Right to Privacy under Article 21", correct: true },
+                                { text: "Article 25 - Freedom of Religion", correct: false },
+                                { text: "Article 29 - Minority rights", correct: false }
+                            ],
+                            explanation: `The Supreme Court (Puttaswamy case, 2017) recognized Right to Privacy as implicit in Article 21, 
+                            as a fundamental right. This includes personal communications. Mass surveillance without warrants violates 
+                            this right. Even for national security, surveillance requires: (1) judicial warrant based on probable cause, 
+                            (2) specific target, (3) proportionality test, (4) independent oversight. Bulk surveillance fails all tests.`,
+                            article: "Article 21: Right to Privacy (Puttaswamy precedent)",
+                            learning: "Privacy is constitutional right. Even security cannot justify mass surveillance of citizens."
+                        },
+                        {
+                            q: "What is the constitutional problem with 'anti-national' definition?",
+                            options: [
+                                { text: "No problem, national security is supreme", correct: false },
+                                { text: "It's vague and chills freedom of speech, violates Article 19", correct: true },
+                                { text: "Definition is irrelevant", correct: false },
+                                { text: "Only applies to violent acts", correct: false }
+                            ],
+                            explanation: `Broad, undefined terms like "anti-national" violate Article 19 (freedom of speech) because they 
+                            create uncertainty and chill legitimate expression. Supreme Court requires laws restricting Article 19 to be: 
+                            (1) specific, (2) necessary in democracy, (3) proportionate. Vague definitions fail this test. Criticism of 
+                            government is core protected speech. "Anti-national" as used here is unconstitutionally overbroad.`,
+                            article: "Article 19(2): Reasonable restrictions must be specific",
+                            learning: "Vague laws are used to suppress dissent. Constitution requires clarity in restrictions."
+                        }
+                    ]
+                },
+                {
+                    id: 8,
+                    title: "The Constitutional Amendment Abuse",
+                    difficulty: "Expert",
+                    image: "https://images.unsplash.com/photo-1456524282981-e8e78a46a079?w=800",
+                    narrative: `A government with massive parliamentary majority passes an amendment removing: (1) Right to strike, 
+                    (2) Right to peaceful protest (Articles 19(1)(b) & (c)), (3) Independent judiciary's power to review government action, 
+                    (4) Redefines "sedition" to include any criticism. Parliament follows procedure: 2/3 majority in both houses. 
+                    The amendment is technically valid. Can courts stop it?`,
+                    
+                    context: [
+                        { label: "Parliamentary Majority", value: "75%+" },
+                        { label: "Amendments Proposed", value: "4 major changes" },
+                        { label: "Procedure Followed", value: "Constitutional process" },
+                        { label: "Question", value: "Can courts override?" }
+                    ],
+
+                    questions: [
+                        {
+                            q: "Can parliament amend ANYTHING in constitution?",
+                            options: [
+                                { text: "Yes, with 2/3 majority parliament is supreme", correct: false },
+                                { text: "No, Supreme Court's Basic Structure Doctrine limits amendments", correct: true },
+                                { text: "Only if President approves", correct: false },
+                                { text: "Constitution is completely flexible", correct: false }
+                            ],
+                            explanation: `The Supreme Court (Kesavananda Bharati case, 1973) established the Basic Structure Doctrine: 
+                            certain features of Constitution are unamendable even with parliamentary majority. These include: 
+                            (1) Sovereignty of India, (2) Democratic form of government, (3) Secular character, (4) Separation of powers, 
+                            (5) Fundamental rights. An amendment destroying democracy itself would violate basic structure and courts 
+                            can strike it down.`,
+                            article: "Basic Structure Doctrine - Judicial Supremacy",
+                            learning: "Constitution is more than procedures. Core democratic values cannot be amended away."
+                        },
+                        {
+                            q: "Which proposed amendments violate basic structure?",
+                            options: [
+                                { text: "None, parliament has full power", correct: false },
+                                { text: "Right to protest removal violates democratic structure", correct: true },
+                                { text: "Only if parliament declares it violates", correct: false },
+                                { text: "Independent judiciary removal is fine", correct: false }
+                            ],
+                            explanation: `Removing right to strike, peaceful protest, and independent judiciary would destroy democratic 
+                            form of government. These are basic structure. The right to protest is essential to democracy - it's how 
+                            citizens check power. Removing independent judiciary removes checks on government. Courts would strike down 
+                            such amendments. This is NOT about parliament's power to amend, but about constitutional limits on that power.`,
+                            article: "Basic Structure Doctrine - core features cannot be destroyed",
+                            learning: "Constitution's most important feature: it cannot be amended to become undemocratic."
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // GAME VARIABLES
+        let currentLevel = 'beginner';
+        let currentScenarioIndex = 0;
+        let currentScenarios = [];
+        let gameScore = 0;
+        let gameStreak = 0;
+        let totalAnswered = 0;
+        let correctAnswers = 0;
+        let gameActive = true;
+
+        // INITIALIZE
+        function selectLevel(level) {
+            currentLevel = level;
+            currentScenarioIndex = 0;
+            gameScore = 0;
+            gameStreak = 0;
+            totalAnswered = 0;
+            correctAnswers = 0;
+            gameActive = true;
+            currentScenarios = scenariosDatabase[level];
+
+            // Update UI
+            document.querySelectorAll('.level-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.closest('.level-btn').classList.add('active');
+
+            const diffText = {
+                beginner: 'Start with basic scenarios. Answer both questions correctly to progress.',
+                intermediate: 'Complex real-world situations. Requires careful analysis of multiple articles.',
+                advanced: 'Hard cases with real consequences. Think like a constitutional lawyer.',
+                expert: 'Supreme Court level complexity. These shape constitutional interpretation.'
+            };
+
+            document.getElementById('difficultyInfo').textContent = diffText[level];
+            document.getElementById('levelSelector').style.opacity = '0.3';
+            document.getElementById('levelSelector').style.pointerEvents = 'none';
+
+            renderScenarios();
+        }
+
+        function renderScenarios() {
+            const container = document.getElementById('scenariosContainer');
+            container.innerHTML = '';
+
+            currentScenarios.forEach((scenario, index) => {
+                const scenarioEl = document.createElement('div');
+                scenarioEl.className = `scenario-section ${index === 0 ? 'active' : ''}`;
+                scenarioEl.id = `scenario-${index}`;
+
+                let questionsHTML = '';
+                scenario.questions.forEach((question, qIndex) => {
+                    let optionsHTML = '';
+                    question.options.forEach((option, oIndex) => {
+                        const letter = String.fromCharCode(65 + oIndex);
+                        optionsHTML += `
+                            <div class="option" onclick="selectAnswer(${index}, ${qIndex}, ${oIndex})">
+                                <span class="option-letter">${letter}</span>
+                                ${option.text}
+                            </div>
+                        `;
+                    });
+
+                    questionsHTML += `
+                        <div class="question-item">
+                            <div class="question-number">Question ${qIndex + 1}</div>
+                            <div class="question-text">${question.q}</div>
+                            <div class="options">${optionsHTML}</div>
+                            <div class="explanation" id="explanation-${index}-${qIndex}">
+                                <h4>✓ Explanation</h4>
+                                <div class="explanation-content">${question.explanation}</div>
+                                <div class="article-reference">📜 ${question.article}</div>
+                                <div class="learning-point">💡 ${question.learning}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                scenarioEl.innerHTML = `
+                    <div class="scenario-header">
+                        <div class="scenario-number">Scenario ${index + 1} / ${currentScenarios.length}</div>
+                        <h2 class="scenario-title">${scenario.title}</h2>
+                        <div class="scenario-difficulty">${scenario.difficulty}</div>
+                    </div>
+                    <img src="${scenario.image}" alt="${scenario.title}" class="scenario-image" onerror="this.src='https://via.placeholder.com/800x400?text=${scenario.title}'">
+                    <div class="scenario-content">
+                        <div class="scenario-narrative">${scenario.narrative}</div>
+                        <div class="scenario-context">
+                            ${scenario.context.map(ctx => `
+                                <div class="context-box">
+                                    <div class="context-label">${ctx.label}</div>
+                                    <div class="context-value">${ctx.value}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="questions-section">
+                        <h3>⚖️ Constitutional Analysis Questions</h3>
+                        ${questionsHTML}
+                    </div>
+                    <div class="button-group">
+                        <button class="btn" onclick="previousScenario()" ${index === 0 ? 'disabled' : ''}>← Previous</button>
+                        <button class="btn primary" onclick="nextScenario()" disabled id="nextBtn-${index}">Next Scenario →</button>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-${index}" style="width: 0%"></div>
+                    </div>
+                `;
+
+                container.appendChild(scenarioEl);
+            });
+
+            updateStats();
+        }
+
+        function selectAnswer(scenarioIdx, questionIdx, optionIdx) {
+            const scenario = currentScenarios[scenarioIdx];
+            const question = scenario.questions[questionIdx];
+            const option = question.options[optionIdx];
+
+            // Find the correct parent container for this question
+            const questionContainers = document.querySelectorAll(`#scenario-${scenarioIdx} .question-item`);
+            const questionContainer = questionContainers[questionIdx];
+            
+            if (!questionContainer) {
+                console.error(`Question container not found for scenario ${scenarioIdx}, question ${questionIdx}`);
+                return;
+            }
+
+            // Get all option buttons in THIS specific question
+            const options = questionContainer.querySelectorAll('.option');
+            
+            // Disable further selection on all options
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            const selectedOption = options[optionIdx];
+            
+            // Store whether answer was correct
+            const isCorrect = option.correct;
+            
+            if (isCorrect) {
+                // Correct answer
+                selectedOption.classList.add('correct');
+                gameScore += 50;
+                gameStreak++;
+                correctAnswers++;
+                
+                // Show success feedback
+                showAnswerFeedback(questionContainer, true, "✓ CORRECT!");
+            } else {
+                // Wrong answer
+                selectedOption.classList.add('incorrect');
+                gameStreak = 0;
+                
+                // Show correct answer
+                question.options.forEach((opt, idx) => {
+                    if (opt.correct) {
+                        options[idx].classList.add('correct');
+                    }
+                });
+                
+                // Show error feedback
+                showAnswerFeedback(questionContainer, false, "✗ INCORRECT - See explanation below");
+            }
+
+            totalAnswered++;
+
+            // Show explanation with delay
+            setTimeout(() => {
+                const explanationEl = document.getElementById(`explanation-${scenarioIdx}-${questionIdx}`);
+                if (explanationEl) {
+                    explanationEl.classList.add('show');
+                }
+            }, 300);
+
+            // Check if scenario complete
+            if (allQuestionsAnswered(scenarioIdx)) {
+                const nextBtn = document.getElementById(`nextBtn-${scenarioIdx}`);
+                if (nextBtn) {
+                    nextBtn.disabled = false;
+                }
+            }
+
+            updateStats();
+        }
+        
+        function showAnswerFeedback(questionContainer, isCorrect, message) {
+            // Remove old feedback if exists
+            const oldFeedback = questionContainer.querySelector('.answer-feedback');
+            if (oldFeedback) {
+                oldFeedback.remove();
+            }
+            
+            // Create feedback element
+            const feedbackEl = document.createElement('div');
+            feedbackEl.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedbackEl.innerHTML = `
+                <div class="feedback-icon">${isCorrect ? '🎉' : '⚠️'}</div>
+                <div class="feedback-message">${message}</div>
+            `;
+            
+            // Insert after options
+            const optionsContainer = questionContainer.querySelector('.options');
+            if (optionsContainer) {
+                optionsContainer.parentNode.insertBefore(feedbackEl, optionsContainer.nextSibling);
+            }
+        }
+
+        function allQuestionsAnswered(scenarioIdx) {
+            const scenario = currentScenarios[scenarioIdx];
+            const questionContainers = document.querySelectorAll(`#scenario-${scenarioIdx} .question-item`);
+            
+            if (questionContainers.length === 0) {
+                return false;
+            }
+            
+            let answered = 0;
+            questionContainers.forEach((container, qIdx) => {
+                const explanation = container.querySelector(`[id*="explanation-${scenarioIdx}-${qIdx}"]`);
+                const feedback = container.querySelector('.answer-feedback');
+                
+                // Check if either explanation or feedback exists (question was answered)
+                if (explanation && explanation.classList.contains('show') || feedback) {
+                    answered++;
+                }
+            });
+            
+            return answered === scenario.questions.length;
+        }
+
+        function nextScenario() {
+            if (currentScenarioIndex < currentScenarios.length - 1) {
+                document.getElementById(`scenario-${currentScenarioIndex}`).classList.remove('active');
+                currentScenarioIndex++;
+                document.getElementById(`scenario-${currentScenarioIndex}`).classList.add('active');
+                window.scrollTo(0, 0);
+            } else {
+                endGame();
+            }
+        }
+
+        function previousScenario() {
+            if (currentScenarioIndex > 0) {
+                document.getElementById(`scenario-${currentScenarioIndex}`).classList.remove('active');
+                currentScenarioIndex--;
+                document.getElementById(`scenario-${currentScenarioIndex}`).classList.add('active');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = gameScore;
+            document.getElementById('streak').textContent = gameStreak;
+            const progress = totalAnswered > 0 ? Math.round((totalAnswered / (currentScenarios.length * 2)) * 100) : 0;
+            document.getElementById('progress').textContent = progress + '%';
+
+            currentScenarios.forEach((_, idx) => {
+                const progressEl = document.getElementById(`progress-${idx}`);
+                if (progressEl) {
+                    const scenarioProgress = allQuestionsAnswered(idx) ? 100 : 50;
+                    progressEl.style.width = scenarioProgress + '%';
+                }
+            });
+        }
+
+        function endGame() {
+            document.getElementById('scenariosContainer').style.display = 'none';
+            document.getElementById('levelSelector').style.display = 'none';
+
+            const accuracy = totalAnswered > 0 ? Math.round((correctAnswers / totalAnswered) * 100) : 0;
+            const xpEarned = gameScore * 2;
+
+            document.getElementById('resultIcon').textContent = accuracy >= 80 ? '🏆' : accuracy >= 60 ? '⭐' : '📚';
+            document.getElementById('resultTitle').textContent = accuracy >= 80 ? 'Excellent!' : accuracy >= 60 ? 'Good Job!' : 'Keep Learning!';
+            document.getElementById('resultMessage').textContent = `You completed ${currentScenarios.length} scenarios with ${accuracy}% accuracy.`;
+            document.getElementById('finalScore').textContent = gameScore;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            document.getElementById('finalXP').textContent = xpEarned;
+
+            document.getElementById('resultSummary').classList.add('show');
+        }
+
+        function resetGame() {
+            document.getElementById('scenariosContainer').innerHTML = '';
+            document.getElementById('levelSelector').style.display = 'block';
+            document.getElementById('levelSelector').style.opacity = '1';
+            document.getElementById('levelSelector').style.pointerEvents = 'auto';
+            document.getElementById('resultSummary').classList.remove('show');
+            currentScenarioIndex = 0;
+            gameScore = 0;
+            gameStreak = 0;
+            totalAnswered = 0;
+            correctAnswers = 0;
+            updateStats();
+        }
+
+        function goToDashboard() {
+            window.location.href = 'fight_for_rights_dashboard.html';
+        }
+
+        // Initialize
+        document.getElementById('levelSelector').style.display = 'block';
+    </script>
+</body>
+</html>
